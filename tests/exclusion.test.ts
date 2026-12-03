@@ -84,9 +84,9 @@ describe('entry-level exclusion', () => {
   });
 
   it('reports only the first failing rule, in the documented order', () => {
-    expect(
-      reasonFor({ status: 'cancelled', membership: 'blocked', ticketValue: 'abc' }),
-    ).toBe(EXCLUSION_REASONS.cancelled);
+    expect(reasonFor({ status: 'cancelled', membership: 'blocked', ticketValue: 'abc' })).toBe(
+      EXCLUSION_REASONS.cancelled,
+    );
     expect(reasonFor({ status: 'upgraded', membership: 'blocked' })).toBe(
       EXCLUSION_REASONS.upgraded,
     );
