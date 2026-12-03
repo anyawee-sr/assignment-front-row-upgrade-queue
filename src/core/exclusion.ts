@@ -1,4 +1,5 @@
 import type { ParsedEntry } from './parse';
+import type { TicketQueueEntry } from './types';
 
 export const EXCLUSION_REASONS = {
   cancelled: 'Cancelled entry',
@@ -57,6 +58,24 @@ export const getEntryExclusionReason = (parsed: ParsedEntry, nowMs: number): str
 
   if (ticketValue <= 0) {
     return EXCLUSION_REASONS.nonPositiveTicketValue;
+  }
+
+  return null;
+};
+
+/**
+ * กฎระดับกลุ่ม ใช้กับ entry ที่ผ่านกฎระดับ entry มาแล้ว
+ * ถ้าในกลุ่มมี entry ที่ถูก block หรือเคยได้ upgrade แล้ว ทั้งกลุ่มจะหมดสิทธิ์
+ */
+export const getGroupExclusionReason = (
+  groupEntries: readonly TicketQueueEntry[],
+): string | null => {
+  if (groupEntries.some((entry) => entry.membership === 'blocked')) {
+    return EXCLUSION_REASONS.linkedToBlocked;
+  }
+
+  if (groupEntries.some((entry) => entry.status === 'upgraded')) {
+    return EXCLUSION_REASONS.groupAlreadyUpgraded;
   }
 
   return null;

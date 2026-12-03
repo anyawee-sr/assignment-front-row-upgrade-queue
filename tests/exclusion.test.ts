@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { EXCLUSION_REASONS, getEntryExclusionReason } from '../src/core/exclusion';
+import {
+  EXCLUSION_REASONS,
+  getEntryExclusionReason,
+  getGroupExclusionReason,
+} from '../src/core/exclusion';
+import { groupEntries } from '../src/core/grouping';
 import { parseEntry } from '../src/core/parse';
 import type { TicketQueueEntry } from '../src/core/types';
 import { makeEntry, minutesFromNow, TEST_NOW } from './helpers/makeEntry';
@@ -99,5 +104,61 @@ describe('entry-level exclusion', () => {
     expect(reasonFor({ joinedQueueAt: minutesFromNow(5), ticketValue: 0 })).toBe(
       EXCLUSION_REASONS.notYetInQueue,
     );
+  });
+});
+
+describe('group-level exclusion', () => {
+  const groupReasonFor = (entries: TicketQueueEntry[]) => {
+    const groups = groupEntries(entries);
+    expect(groups).toHaveLength(1);
+    return getGroupExclusionReason(groups[0]?.entries ?? []);
+  };
+
+  it('keeps a clean group eligible', () => {
+    expect(
+      groupReasonFor([
+        makeEntry({ id: 'a', deviceId: 'x' }),
+        makeEntry({ id: 'b', deviceId: 'x', status: 'cancelled' }),
+      ]),
+    ).toBeNull();
+  });
+
+  // E4
+  it('excludes a group linked to a blocked account', () => {
+    expect(
+      groupReasonFor([
+        makeEntry({ id: 'a', deviceId: 'x' }),
+        makeEntry({ id: 'b', deviceId: 'x', membership: 'blocked' }),
+      ]),
+    ).toBe(EXCLUSION_REASONS.linkedToBlocked);
+  });
+
+  // E5
+  it('excludes a group that already received an upgrade', () => {
+    expect(
+      groupReasonFor([
+        makeEntry({ id: 'a', phoneNumber: '0811111111' }),
+        makeEntry({ id: 'b', phoneNumber: '081-111-1111', status: 'upgraded' }),
+      ]),
+    ).toBe(EXCLUSION_REASONS.groupAlreadyUpgraded);
+  });
+
+  it('reports a blocked link before an upgraded one', () => {
+    expect(
+      groupReasonFor([
+        makeEntry({ id: 'a', deviceId: 'x', status: 'upgraded' }),
+        makeEntry({ id: 'b', deviceId: 'x', membership: 'blocked' }),
+      ]),
+    ).toBe(EXCLUSION_REASONS.linkedToBlocked);
+  });
+
+  it('spreads through indirect links', () => {
+    expect(
+      groupReasonFor([
+        makeEntry({ id: 'a', phoneNumber: '0811111111' }),
+        makeEntry({ id: 'b', phoneNumber: '0811111111', deviceId: 'x', status: 'cancelled' }),
+        makeEntry({ id: 'c', deviceId: 'x', membership: 'blocked' }),
+      ]),
+    ).toBe(EXCLUSION_REASONS.linkedToBlocked);
   });
 });
