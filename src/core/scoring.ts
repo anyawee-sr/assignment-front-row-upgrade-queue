@@ -1,4 +1,4 @@
-import type { RankedEntry, TicketQueueEntry } from './types';
+import type { QueueModes, RankedEntry, TicketQueueEntry } from './types';
 
 export type ScoringConfig = {
   waitPointsPerMinute: number;
@@ -20,9 +20,25 @@ export type ScoringInput = {
   groupUpgrades: number;
 };
 
+type ConfigKey = keyof ScoringConfig;
+
+export type Scoring = {
+  config: ScoringConfig;
+  /** Name of the mode that changed each config value, shown in reasons. */
+  modeByKey: Partial<Record<ConfigKey, string>>;
+};
+
+type ModeOverride = {
+  mode: keyof QueueModes;
+  label: string;
+  overrides: Partial<ScoringConfig>;
+};
+
 type ScorePart = {
   points: number;
   label: string;
+  /** Config values this part uses, so a reason can say which mode changed it. */
+  configKeys: ConfigKey[];
 };
 
 export const DEFAULT_SCORING_CONFIG: ScoringConfig = {
@@ -37,12 +53,59 @@ export const DEFAULT_SCORING_CONFIG: ScoringConfig = {
   penaltyPerRecentUpgrade: 15,
 };
 
+/** Each mode changes different values, so any modes can be on at the same time. */
+const MODE_OVERRIDES: readonly ModeOverride[] = [
+  {
+    mode: 'rushHour',
+    label: 'Rush Hour',
+    overrides: { waitPointsPerMinute: 2, longWaitMinutes: 30 },
+  },
+  {
+    mode: 'vipHour',
+    label: 'VIP Hour',
+    overrides: { vipBonus: 25 },
+  },
+  {
+    mode: 'fairQueue',
+    label: 'Fair Queue',
+    overrides: { penaltyPerRecentUpgrade: 30 },
+  },
+];
+
 const MS_PER_MINUTE = 60_000;
+
+/** Applies every active mode on top of the default config. */
+export const createScoring = (modes: QueueModes = {}): Scoring => {
+  const config = { ...DEFAULT_SCORING_CONFIG };
+  const modeByKey: Scoring['modeByKey'] = {};
+
+  for (const { mode, label, overrides } of MODE_OVERRIDES) {
+    if (modes[mode] !== true) {
+      continue;
+    }
+
+    Object.assign(config, overrides);
+
+    for (const key of Object.keys(overrides) as ConfigKey[]) {
+      modeByKey[key] = label;
+    }
+  }
+
+  return { config, modeByKey };
+};
+
+const DEFAULT_SCORING = createScoring();
 
 /** Rounds to 2 decimals so equal scores compare equal despite floating point. */
 const roundScore = (value: number): number => Math.round(value * 100) / 100;
 
 const formatPoints = (points: number): string => (points < 0 ? `${points}` : `+${points}`);
+
+const findModeLabel = (
+  configKeys: readonly ConfigKey[],
+  modeByKey: Scoring['modeByKey'],
+): string | undefined =>
+  configKeys.map((key) => modeByKey[key]).find((label) => label !== undefined);
 
 const plural = (count: number, word: string): string => `${count} ${word}${count === 1 ? '' : 's'}`;
 
@@ -72,11 +135,12 @@ export const countGroupUpgrades = (groupEntries: readonly TicketQueueEntry[]): n
 /**
  * Additive score: every part adds its points and its own reason.
  * Waiting time has no cap; loyalty, VIP and ticket value are capped so money can't skip the queue.
+ * A reason names the mode that changed its points, e.g. `Waited 45 min (+90, Rush Hour)`.
  */
 export const scoreEntry = (
   { entry, ticketValue, joinedQueueAtMs, groupUpgrades }: ScoringInput,
   nowMs: number,
-  config: ScoringConfig = DEFAULT_SCORING_CONFIG,
+  { config, modeByKey }: Scoring = DEFAULT_SCORING,
 ): RankedEntry => {
   const parts: ScorePart[] = [];
 
@@ -84,10 +148,15 @@ export const scoreEntry = (
   parts.push({
     points: waitedMinutes * config.waitPointsPerMinute,
     label: `Waited ${waitedMinutes} min`,
+    configKeys: ['waitPointsPerMinute'],
   });
 
   if (waitedMinutes >= config.longWaitMinutes) {
-    parts.push({ points: config.longWaitBonus, label: 'Long wait bonus' });
+    parts.push({
+      points: config.longWaitBonus,
+      label: 'Long wait bonus',
+      configKeys: ['longWaitMinutes', 'longWaitBonus'],
+    });
   }
 
   const loyaltyPoints = Math.max(0, entry.loyaltyPoints ?? 0);
@@ -95,16 +164,22 @@ export const scoreEntry = (
     parts.push({
       points: Math.min(loyaltyPoints / config.loyaltyPointsPerScore, config.maxLoyaltyScore),
       label: `${loyaltyPoints} loyalty points`,
+      configKeys: ['loyaltyPointsPerScore', 'maxLoyaltyScore'],
     });
   }
 
   if (entry.membership === 'vip') {
-    parts.push({ points: config.vipBonus, label: 'VIP member' });
+    parts.push({
+      points: config.vipBonus,
+      label: 'VIP member',
+      configKeys: ['vipBonus'],
+    });
   }
 
   parts.push({
     points: Math.min(ticketValue / config.ticketValuePerScore, config.maxTicketValueScore),
     label: `Ticket value ${ticketValue}`,
+    configKeys: ['ticketValuePerScore', 'maxTicketValueScore'],
   });
 
   if (groupUpgrades > 0) {
@@ -114,14 +189,23 @@ export const scoreEntry = (
     parts.push({
       points: -groupUpgrades * config.penaltyPerRecentUpgrade,
       label: `${plural(groupUpgrades, 'upgrade')} in last 30 days${scope}`,
+      configKeys: ['penaltyPerRecentUpgrade'],
     });
   }
 
-  const roundedParts = parts.map(({ points, label }) => ({ points: roundScore(points), label }));
+  const roundedParts = parts.map((part) => ({
+    ...part,
+    points: roundScore(part.points),
+  }));
 
   return {
     entry,
     score: roundScore(roundedParts.reduce((sum, { points }) => sum + points, 0)),
-    reasons: roundedParts.map(({ points, label }) => `${label} (${formatPoints(points)})`),
+    reasons: roundedParts.map(({ points, label, configKeys }) => {
+      const modeLabel = findModeLabel(configKeys, modeByKey);
+      const modeNote = modeLabel === undefined ? '' : `, ${modeLabel}`;
+
+      return `${label} (${formatPoints(points)}${modeNote})`;
+    }),
   };
 };
