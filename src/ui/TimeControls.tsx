@@ -1,7 +1,8 @@
-import { formatTime } from './format';
+import { formatDuration, formatTime } from './format';
 
 type TimeControlsProps = {
   now: Date;
+  eventStartsAt: Date;
   onAdvance: (minutes: number) => void;
   onReset: () => void;
 };
@@ -12,20 +13,36 @@ const STEPS = [
   { label: '+1 hour', minutes: 60 },
 ] as const;
 
-export const TimeControls = ({ now, onAdvance, onReset }: TimeControlsProps) => (
+const describeEventStart = (now: Date, eventStartsAt: Date): string => {
+  const remainingMs = eventStartsAt.getTime() - now.getTime();
+
+  // Same rule as the core: the show has started once now reaches the start time.
+  if (remainingMs <= 0) {
+    return `Concert started at ${formatTime(eventStartsAt)}`;
+  }
+
+  return `Concert starts ${formatTime(eventStartsAt)} (in ${formatDuration(remainingMs)})`;
+};
+
+export const TimeControls = ({ now, eventStartsAt, onAdvance, onReset }: TimeControlsProps) => (
   <div className="controls">
-    <p className="clock">
-      Now <strong>{formatTime(now)}</strong>
-    </p>
+    <div className="clock">
+      <p>
+        Now <strong>{formatTime(now)}</strong>
+      </p>
+      <p className="event-start muted">{describeEventStart(now, eventStartsAt)}</p>
+    </div>
 
-    {STEPS.map(({ label, minutes }) => (
-      <button key={label} type="button" onClick={() => onAdvance(minutes)}>
-        {label}
+    <div className="time-buttons">
+      {STEPS.map(({ label, minutes }) => (
+        <button key={label} type="button" onClick={() => onAdvance(minutes)}>
+          {label}
+        </button>
+      ))}
+
+      <button type="button" className="secondary" onClick={onReset}>
+        Reset
       </button>
-    ))}
-
-    <button type="button" className="secondary" onClick={onReset}>
-      Reset
-    </button>
+    </div>
   </div>
 );

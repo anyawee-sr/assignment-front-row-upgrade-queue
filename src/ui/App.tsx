@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { buildFrontRowUpgradeQueue } from '../core/buildFrontRowUpgradeQueue';
 import type { QueueModes } from '../core/types';
-import { SAMPLE_ENTRIES, SAMPLE_NOW } from '../data/sample-data';
+import { SAMPLE_ENTRIES, SAMPLE_EVENT_STARTS_AT, SAMPLE_NOW } from '../data/sample-data';
 import { EntriesTable } from './EntriesTable';
 import { ExcludedList } from './ExcludedList';
 import { FanGroupsList } from './FanGroupsList';
@@ -61,7 +61,12 @@ export const App = () => {
       </header>
 
       <section className="panel toolbar">
-        <TimeControls now={now} onAdvance={advance} onReset={reset} />
+        <TimeControls
+          now={now}
+          eventStartsAt={SAMPLE_EVENT_STARTS_AT}
+          onAdvance={advance}
+          onReset={reset}
+        />
         <ModeToggles modes={modes} onToggle={toggleMode} />
       </section>
 
