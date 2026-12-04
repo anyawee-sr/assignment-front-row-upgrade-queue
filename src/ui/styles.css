@@ -84,16 +84,32 @@ h2 {
   align-items: center;
 }
 
+/* Full width so the clock sits on the left and the time buttons in the right corner. */
 .controls {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 8px 16px;
   align-items: center;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.time-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 .clock {
-  margin: 0 8px 0 0;
   font-size: 1.1rem;
+}
+
+.clock p {
+  margin: 0;
+}
+
+.event-start {
+  font-size: 0.85rem;
 }
 
 button {
