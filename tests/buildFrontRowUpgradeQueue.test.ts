@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { buildFrontRowUpgradeQueue } from '../src/core/buildFrontRowUpgradeQueue';
 import { EXCLUSION_REASONS } from '../src/core/exclusion';
-import type { TFrontRowUpgradeResult, TTicketQueueEntry } from '../src/core/types';
+import type { IFrontRowUpgradeResult, ITicketQueueEntry } from '../src/core/types';
 import { makeEntry, minutesFromNow, TEST_NOW } from './helpers/makeEntry';
 
 const deepFreeze = <T>(value: T): T => {
@@ -13,14 +13,14 @@ const deepFreeze = <T>(value: T): T => {
   return value;
 };
 
-const summarize = (result: TFrontRowUpgradeResult) => ({
+const summarize = (result: IFrontRowUpgradeResult) => ({
   winner: result.winner?.entry.id ?? null,
   topCandidates: result.topCandidates.map(({ entry }) => entry.id),
   fanGroups: result.fanGroups.map(({ id, representative }) => [id, representative?.entry.id]),
   excludedEntries: result.excludedEntries.map(({ entry, reason }) => [entry.id, reason]),
 });
 
-const sampleEntries = (): TTicketQueueEntry[] => [
+const sampleEntries = (): ITicketQueueEntry[] => [
   makeEntry({ id: 'a', joinedQueueAt: minutesFromNow(-90) }),
   makeEntry({ id: 'b', joinedQueueAt: minutesFromNow(-50), deviceId: 'shared' }),
   makeEntry({ id: 'c', joinedQueueAt: minutesFromNow(-70), deviceId: 'shared' }),
@@ -73,7 +73,7 @@ describe('buildFrontRowUpgradeQueue', () => {
 
   // Tests 1–4: `favorite` waited longest, so it wins unless the rule excludes it.
   describe('cannot win', () => {
-    const run = (favorite: Partial<TTicketQueueEntry>) =>
+    const run = (favorite: Partial<ITicketQueueEntry>) =>
       buildFrontRowUpgradeQueue(
         [
           makeEntry({ id: 'favorite', joinedQueueAt: minutesFromNow(-120), ...favorite }),
@@ -96,7 +96,7 @@ describe('buildFrontRowUpgradeQueue', () => {
       ['a blocked fan', { membership: 'blocked' }, EXCLUSION_REASONS.blocked],
       ['an invalid ticket value', { ticketValue: 'abc' }, EXCLUSION_REASONS.invalidTicketValue],
       ['a zero ticket value', { ticketValue: 0 }, EXCLUSION_REASONS.nonPositiveTicketValue],
-    ] as const)('%s', (_name, favorite: Partial<TTicketQueueEntry>, reason) => {
+    ] as const)('%s', (_name, favorite: Partial<ITicketQueueEntry>, reason) => {
       const result = run(favorite);
 
       expect(result.winner?.entry.id).toBe('runner-up');

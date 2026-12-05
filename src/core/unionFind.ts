@@ -1,15 +1,15 @@
-export type TUnionFind = {
+export interface IUnionFind {
   findRoot: (element: number) => number;
   /** Returns `true` if this call merged two separate groups. */
   union: (a: number, b: number) => boolean;
-};
+}
 
 /**
  * Union by size + path compression
  * gives amortized O(α(n)) per operation (inverse Ackermann)
  * so it's effectively O(1), and grouping is O(n).
  */
-export const createUnionFind = (size: number): TUnionFind => {
+export const createUnionFind = (size: number): IUnionFind => {
   const parent = new Int32Array(size);
   const setSize = new Int32Array(size).fill(1);
 

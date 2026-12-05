@@ -1,17 +1,17 @@
-import type { TFanGroup, TRankedEntry } from '../core/types';
+import type { IFanGroup, IRankedEntry } from '../core/types';
 
-type TFanGroupsListProps = {
-  groups: readonly TFanGroup[];
-  winner: TRankedEntry | null;
-};
+interface IFanGroupsListProps {
+  groups: readonly IFanGroup[];
+  winner: IRankedEntry | null;
+}
 
-const describeRepresentative = (representative: TRankedEntry | null): string =>
+const describeRepresentative = (representative: IRankedEntry | null): string =>
   representative === null
     ? 'No eligible entry'
     : `Representative: ${representative.entry.fanName} (${representative.entry.id}), score ${representative.score}`;
 
 /** Shows only groups that link 2 or more entries; single entries are not interesting here. */
-export const FanGroupsList = ({ groups, winner }: TFanGroupsListProps) => {
+export const FanGroupsList = ({ groups, winner }: IFanGroupsListProps) => {
   const linkedGroups = groups.filter(({ entries }) => entries.length >= 2);
 
   if (linkedGroups.length === 0) {

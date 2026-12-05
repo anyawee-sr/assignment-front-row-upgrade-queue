@@ -3,16 +3,16 @@ import {
   compareCandidates,
   describeTieBreak,
   selectTop,
-  type TCandidate,
+  type ICandidate,
 } from '../src/core/select';
 import { makeEntry, TEST_NOW } from './helpers/makeEntry';
 
-const candidate = (id: string, score: number, joinedMinutesAgo = 30): TCandidate => ({
+const candidate = (id: string, score: number, joinedMinutesAgo = 30): ICandidate => ({
   ranked: { entry: makeEntry({ id }), score, reasons: [] },
   joinedQueueAtMs: TEST_NOW.getTime() - joinedMinutesAgo * 60_000,
 });
 
-const idsOf = (candidates: TCandidate[]) => candidates.map(({ ranked }) => ranked.entry.id);
+const idsOf = (candidates: ICandidate[]) => candidates.map(({ ranked }) => ranked.entry.id);
 
 describe('compareCandidates', () => {
   it('ranks a higher score first', () => {

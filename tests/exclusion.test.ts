@@ -6,10 +6,10 @@ import {
 } from '../src/core/exclusion';
 import { groupEntries } from '../src/core/grouping';
 import { parseEntry } from '../src/core/parse';
-import type { TTicketQueueEntry } from '../src/core/types';
+import type { ITicketQueueEntry } from '../src/core/types';
 import { makeEntry, minutesFromNow, TEST_NOW } from './helpers/makeEntry';
 
-const reasonFor = (overrides: Partial<TTicketQueueEntry>, now: Date = TEST_NOW) =>
+const reasonFor = (overrides: Partial<ITicketQueueEntry>, now: Date = TEST_NOW) =>
   getEntryExclusionReason(parseEntry(makeEntry(overrides)), now.getTime());
 
 describe('entry-level exclusion', () => {
@@ -108,7 +108,7 @@ describe('entry-level exclusion', () => {
 });
 
 describe('group-level exclusion', () => {
-  const groupReasonFor = (entries: TTicketQueueEntry[]) => {
+  const groupReasonFor = (entries: ITicketQueueEntry[]) => {
     const groups = groupEntries(entries);
     expect(groups).toHaveLength(1);
     return getGroupExclusionReason(groups[0]?.entries ?? []);

@@ -1,5 +1,5 @@
-import type { TParsedEntry } from './parse';
-import type { TTicketQueueEntry } from './types';
+import type { IParsedEntry } from './parse';
+import type { ITicketQueueEntry } from './types';
 
 export const EXCLUSION_REASONS = {
   cancelled: 'Cancelled entry',
@@ -20,7 +20,7 @@ export const EXCLUSION_REASONS = {
  * Entry-level rules, checked in order; the first failing rule wins.
  * Returns null when the entry is eligible on its own.
  */
-export const getEntryExclusionReason = (parsed: TParsedEntry, nowMs: number): string | null => {
+export const getEntryExclusionReason = (parsed: IParsedEntry, nowMs: number): string | null => {
   const { entry, ticketValue, joinedQueueAtMs, eventStartsAtMs } = parsed;
 
   if (entry.status === 'cancelled') {
@@ -68,7 +68,7 @@ export const getEntryExclusionReason = (parsed: TParsedEntry, nowMs: number): st
  * ถ้าในกลุ่มมี entry ที่ถูก block หรือเคยได้ upgrade แล้ว ทั้งกลุ่มจะหมดสิทธิ์
  */
 export const getGroupExclusionReason = (
-  groupEntries: readonly TTicketQueueEntry[],
+  groupEntries: readonly ITicketQueueEntry[],
 ): string | null => {
   if (groupEntries.some((entry) => entry.membership === 'blocked')) {
     return EXCLUSION_REASONS.linkedToBlocked;

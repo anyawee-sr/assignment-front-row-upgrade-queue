@@ -1,12 +1,12 @@
 import { formatDuration, formatTime } from './format';
 
-type TTimeControlsProps = {
+interface ITimeControlsProps {
   now: Date;
   eventStartsAt: Date;
   onAdvance: (minutes: number) => void;
   onReset: () => void;
   canReset: boolean;
-};
+}
 
 const STEPS = [
   { label: '+5 min', minutes: 5 },
@@ -31,7 +31,7 @@ export const TimeControls = ({
   onAdvance,
   onReset,
   canReset,
-}: TTimeControlsProps) => (
+}: ITimeControlsProps) => (
   <div className="controls">
     <div className="clock">
       <p>

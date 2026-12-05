@@ -1,10 +1,10 @@
 import { compareIds } from './grouping';
-import type { TRankedEntry } from './types';
+import type { IRankedEntry } from './types';
 
-export type TCandidate = {
-  ranked: TRankedEntry;
+export interface ICandidate {
+  ranked: IRankedEntry;
   joinedQueueAtMs: number;
-};
+}
 
 export const TOP_CANDIDATES_LIMIT = 3;
 
@@ -12,7 +12,7 @@ export const TOP_CANDIDATES_LIMIT = 3;
  * Tie-break order: higher score, then earlier join time, then smaller id.
  * Negative means `a` ranks first. Ids are unique, so no two candidates are equal.
  */
-export const compareCandidates = (a: TCandidate, b: TCandidate): number =>
+export const compareCandidates = (a: ICandidate, b: ICandidate): number =>
   b.ranked.score - a.ranked.score ||
   a.joinedQueueAtMs - b.joinedQueueAtMs ||
   compareIds(a.ranked.entry.id, b.ranked.entry.id);
@@ -28,7 +28,7 @@ export const compareCandidates = (a: TCandidate, b: TCandidate): number =>
  *
  * At most `limit` comparisons per candidate on an array of at most limit + 1, so constant time.
  */
-const insertIntoTop = (top: TCandidate[], candidate: TCandidate, limit: number): void => {
+const insertIntoTop = (top: ICandidate[], candidate: ICandidate, limit: number): void => {
   const index = top.findIndex((current) => compareCandidates(candidate, current) < 0);
 
   if (index === -1) {
@@ -50,8 +50,8 @@ const insertIntoTop = (top: TCandidate[], candidate: TCandidate, limit: number):
  * Best `limit` candidates, best first, in one pass: O(n · limit) instead of sorting O(n log n).
  * Gives the same result as sorting everything with `compareCandidates` and taking the first ones.
  */
-export const selectTop = (candidates: Iterable<TCandidate>, limit: number): TCandidate[] => {
-  const top: TCandidate[] = [];
+export const selectTop = (candidates: Iterable<ICandidate>, limit: number): ICandidate[] => {
+  const top: ICandidate[] = [];
 
   for (const candidate of candidates) {
     insertIntoTop(top, candidate, limit);
@@ -62,8 +62,8 @@ export const selectTop = (candidates: Iterable<TCandidate>, limit: number): TCan
 
 /** Explains a win decided by tie-break, or returns null when no one else had the same score. */
 export const describeTieBreak = (
-  winner: TCandidate,
-  candidates: readonly TCandidate[],
+  winner: ICandidate,
+  candidates: readonly ICandidate[],
 ): string | null => {
   const tied = candidates.filter(
     (candidate) => candidate !== winner && candidate.ranked.score === winner.ranked.score,

@@ -1,5 +1,5 @@
-// Input shape — the task's `TicketQueueEntry`, renamed with the project's `T` prefix.
-export type TTicketQueueEntry = {
+// Input shape — the task's `TicketQueueEntry`, as an interface with the project's `I` prefix.
+export interface ITicketQueueEntry {
   id: string;
   fanId: string;
   fanName: string;
@@ -16,43 +16,43 @@ export type TTicketQueueEntry = {
   phoneNumber?: string | null;
   deviceId?: string | null;
   paymentAccount?: string | null;
-};
+}
 
-export type TRankedEntry = {
-  entry: TTicketQueueEntry;
+export interface IRankedEntry {
+  entry: ITicketQueueEntry;
   score: number;
   reasons: string[];
-};
+}
 
-export type TFanGroup = {
+export interface IFanGroup {
   /** `group:<smallest entry id in the group>` */
   id: string;
-  entries: TTicketQueueEntry[];
+  entries: ITicketQueueEntry[];
   /** Best eligible entry of the group, or null when no entry is eligible. */
-  representative: TRankedEntry | null;
+  representative: IRankedEntry | null;
   connectionReasons: string[];
-};
+}
 
-export type TExcludedEntry = {
-  entry: TTicketQueueEntry;
+export interface IExcludedEntry {
+  entry: ITicketQueueEntry;
   reason: string;
-};
+}
 
-export type TFrontRowUpgradeResult = {
-  winner: TRankedEntry | null;
+export interface IFrontRowUpgradeResult {
+  winner: IRankedEntry | null;
   /** Added: best representatives, highest first (up to 3). */
-  topCandidates: TRankedEntry[];
+  topCandidates: IRankedEntry[];
   /** Every entry belongs to exactly one group (singletons included). */
-  fanGroups: TFanGroup[];
-  excludedEntries: TExcludedEntry[];
-};
+  fanGroups: IFanGroup[];
+  excludedEntries: IExcludedEntry[];
+}
 
-export type TQueueModes = {
+export interface IQueueModes {
   rushHour?: boolean;
   vipHour?: boolean;
   fairQueue?: boolean;
-};
+}
 
-export type TBuildQueueOptions = {
-  modes?: TQueueModes;
-};
+export interface IBuildQueueOptions {
+  modes?: IQueueModes;
+}

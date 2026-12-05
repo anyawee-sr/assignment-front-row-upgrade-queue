@@ -1,4 +1,4 @@
-import type { TTicketQueueEntry } from '../src/core/types';
+import type { ITicketQueueEntry } from '../src/core/types';
 
 type TRandom = () => number;
 
@@ -33,7 +33,7 @@ const mulberry32 = (seed: number): TRandom => {
 
 const pad = (value: number): string => String(value).padStart(8, '0');
 
-const pickStatus = (random: TRandom): TTicketQueueEntry['status'] => {
+const pickStatus = (random: TRandom): ITicketQueueEntry['status'] => {
   const roll = random();
 
   if (roll < 0.05) {
@@ -47,7 +47,7 @@ const pickStatus = (random: TRandom): TTicketQueueEntry['status'] => {
   return 'waiting';
 };
 
-const pickMembership = (random: TRandom): TTicketQueueEntry['membership'] => {
+const pickMembership = (random: TRandom): ITicketQueueEntry['membership'] => {
   const roll = random();
 
   if (roll < 0.01) {
@@ -61,7 +61,7 @@ const pickMembership = (random: TRandom): TTicketQueueEntry['membership'] => {
   return 'regular';
 };
 
-const pickTicketValue = (random: TRandom): TTicketQueueEntry['ticketValue'] => {
+const pickTicketValue = (random: TRandom): ITicketQueueEntry['ticketValue'] => {
   const roll = random();
 
   if (roll < 0.02) {
@@ -89,7 +89,7 @@ const chainLinks = (position: number) => ({
  * one huge group sharing a device (~10k entries), one long chain (~1k entries),
  * ~20% of the rest sharing a device in small groups, ~5% cancelled.
  */
-export const generateEntries = (count: number, seed: number): TTicketQueueEntry[] => {
+export const generateEntries = (count: number, seed: number): ITicketQueueEntry[] => {
   const random = mulberry32(seed);
   const hugeGroupSize = Math.min(HUGE_GROUP_SIZE, Math.floor(count / 10));
   const chainLength = Math.min(CHAIN_LENGTH, Math.floor(count / 100));
@@ -98,13 +98,13 @@ export const generateEntries = (count: number, seed: number): TTicketQueueEntry[
     Math.floor((count * SHARED_DEVICE_RATE) / ENTRIES_PER_SHARED_DEVICE),
   );
 
-  const entries: TTicketQueueEntry[] = [];
+  const entries: ITicketQueueEntry[] = [];
 
   for (let index = 0; index < count; index++) {
     const id = `g${pad(index)}`;
     const chainPosition = index - hugeGroupSize;
 
-    let links: Pick<TTicketQueueEntry, 'phoneNumber' | 'deviceId'> = {
+    let links: Pick<ITicketQueueEntry, 'phoneNumber' | 'deviceId'> = {
       phoneNumber: `08${pad(index)}`,
       deviceId: `dev-${index}`,
     };

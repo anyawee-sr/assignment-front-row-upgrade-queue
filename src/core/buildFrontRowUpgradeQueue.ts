@@ -1,34 +1,34 @@
 import { getEntryExclusionReason, getGroupExclusionReason } from './exclusion';
-import { compareIds, groupEntries, type TEntryGroup } from './grouping';
-import { parseEntry, type TParsedEntry } from './parse';
-import { countGroupUpgrades, createScoring, scoreEntry, type TScoring } from './scoring';
-import { describeTieBreak, selectTop, TOP_CANDIDATES_LIMIT, type TCandidate } from './select';
+import { compareIds, groupEntries, type IEntryGroup } from './grouping';
+import { parseEntry, type IParsedEntry } from './parse';
+import { countGroupUpgrades, createScoring, scoreEntry, type IScoring } from './scoring';
+import { describeTieBreak, selectTop, TOP_CANDIDATES_LIMIT, type ICandidate } from './select';
 import type {
-  TBuildQueueOptions,
-  TExcludedEntry,
-  TFrontRowUpgradeResult,
-  TRankedEntry,
-  TTicketQueueEntry,
+  IBuildQueueOptions,
+  IExcludedEntry,
+  IFrontRowUpgradeResult,
+  IRankedEntry,
+  ITicketQueueEntry,
 } from './types';
 
-type TGroupRanking = {
-  group: TEntryGroup;
-  representative: TCandidate | null;
-  excluded: TExcludedEntry[];
-};
+interface IGroupRanking {
+  group: IEntryGroup;
+  representative: ICandidate | null;
+  excluded: IExcludedEntry[];
+}
 
 /** Excludes ineligible entries of one group and picks its best eligible entry. */
 const rankGroup = (
-  group: TEntryGroup,
-  parsedByEntry: ReadonlyMap<TTicketQueueEntry, TParsedEntry>,
+  group: IEntryGroup,
+  parsedByEntry: ReadonlyMap<ITicketQueueEntry, IParsedEntry>,
   nowMs: number,
-  scoring: TScoring,
-): TGroupRanking => {
+  scoring: IScoring,
+): IGroupRanking => {
   const groupReason = getGroupExclusionReason(group.entries);
   const groupUpgrades = countGroupUpgrades(group.entries);
 
-  const candidates: TCandidate[] = [];
-  const excluded: TExcludedEntry[] = [];
+  const candidates: ICandidate[] = [];
+  const excluded: IExcludedEntry[] = [];
 
   for (const entry of group.entries) {
     const parsed = parsedByEntry.get(entry) ?? parseEntry(entry);
@@ -67,10 +67,10 @@ const rankGroup = (
  * `options.modes` is optional, so the 2-argument call from the task still works.
  */
 export const buildFrontRowUpgradeQueue = (
-  entries: readonly TTicketQueueEntry[],
+  entries: readonly ITicketQueueEntry[],
   now: Date,
-  options: TBuildQueueOptions = {},
-): TFrontRowUpgradeResult => {
+  options: IBuildQueueOptions = {},
+): IFrontRowUpgradeResult => {
   const nowMs = now.getTime();
   const scoring = createScoring(options.modes);
   const parsedByEntry = new Map(entries.map((entry) => [entry, parseEntry(entry)]));
@@ -95,12 +95,12 @@ export const buildFrontRowUpgradeQueue = (
         };
 
   /**
-   * Turns an internal `TCandidate` into the public `TRankedEntry` (drops `joinedQueueAtMs`).
+   * Turns an internal `ICandidate` into the public `IRankedEntry` (drops `joinedQueueAtMs`).
    * The winner shows the same object everywhere: winner, topCandidates[0] and its group.
    * `winnerRanked !== null` is always true for the winner; it's only there so TypeScript
    * knows the result is never null.
    */
-  const toRankedEntry = (candidate: TCandidate): TRankedEntry =>
+  const toRankedEntry = (candidate: ICandidate): IRankedEntry =>
     candidate === winner && winnerRanked !== null ? winnerRanked : candidate.ranked;
 
   return {

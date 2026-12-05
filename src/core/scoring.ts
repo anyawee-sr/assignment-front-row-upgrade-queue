@@ -1,6 +1,6 @@
-import type { TQueueModes, TRankedEntry, TTicketQueueEntry } from './types';
+import type { IQueueModes, IRankedEntry, ITicketQueueEntry } from './types';
 
-export type TScoringConfig = {
+export interface IScoringConfig {
   waitPointsPerMinute: number;
   longWaitMinutes: number;
   longWaitBonus: number;
@@ -10,38 +10,38 @@ export type TScoringConfig = {
   ticketValuePerScore: number;
   maxTicketValueScore: number;
   penaltyPerRecentUpgrade: number;
-};
+}
 
-export type TScoringInput = {
-  entry: TTicketQueueEntry;
+export interface IScoringInput {
+  entry: ITicketQueueEntry;
   ticketValue: number;
   joinedQueueAtMs: number;
   /** Recent upgrades of the whole fan group, from `countGroupUpgrades`. */
   groupUpgrades: number;
-};
+}
 
-export type TConfigKey = keyof TScoringConfig;
+export type TConfigKey = keyof IScoringConfig;
 
-export type TScoring = {
-  config: TScoringConfig;
+export interface IScoring {
+  config: IScoringConfig;
   /** Name of the mode that changed each config value, shown in reasons. */
   modeByKey: Partial<Record<TConfigKey, string>>;
-};
+}
 
-type TModeOverride = {
-  mode: keyof TQueueModes;
+interface IModeOverride {
+  mode: keyof IQueueModes;
   label: string;
-  overrides: Partial<TScoringConfig>;
-};
+  overrides: Partial<IScoringConfig>;
+}
 
-type TScorePart = {
+interface IScorePart {
   points: number;
   label: string;
   /** Config values this part uses, so a reason can say which mode changed it. */
   configKeys: TConfigKey[];
-};
+}
 
-export const DEFAULT_SCORING_CONFIG: TScoringConfig = {
+export const DEFAULT_SCORING_CONFIG: IScoringConfig = {
   waitPointsPerMinute: 1,
   longWaitMinutes: 60,
   longWaitBonus: 20,
@@ -54,7 +54,7 @@ export const DEFAULT_SCORING_CONFIG: TScoringConfig = {
 };
 
 /** Each mode changes different values, so any modes can be on at the same time. */
-const MODE_OVERRIDES: readonly TModeOverride[] = [
+const MODE_OVERRIDES: readonly IModeOverride[] = [
   {
     mode: 'rushHour',
     label: 'Rush Hour',
@@ -75,9 +75,9 @@ const MODE_OVERRIDES: readonly TModeOverride[] = [
 const MS_PER_MINUTE = 60_000;
 
 /** Applies every active mode on top of the default config. */
-export const createScoring = (modes: TQueueModes = {}): TScoring => {
+export const createScoring = (modes: IQueueModes = {}): IScoring => {
   const config = { ...DEFAULT_SCORING_CONFIG };
-  const modeByKey: TScoring['modeByKey'] = {};
+  const modeByKey: IScoring['modeByKey'] = {};
 
   for (const { mode, label, overrides } of MODE_OVERRIDES) {
     if (modes[mode] !== true) {
@@ -104,7 +104,7 @@ const formatPoints = (points: number): string => (points < 0 ? `${points}` : `+$
 /** The first active mode that changed any of these config values. */
 export const findModeLabel = (
   configKeys: readonly TConfigKey[],
-  modeByKey: TScoring['modeByKey'],
+  modeByKey: IScoring['modeByKey'],
 ): string | undefined =>
   configKeys.map((key) => modeByKey[key]).find((label) => label !== undefined);
 
@@ -115,7 +115,7 @@ const plural = (count: number, word: string): string => `${count} ${word}${count
  * Taking the highest per fanId avoids counting one account twice when it has several entries.
  * Every entry counts, including excluded ones, so spreading upgrades over accounts doesn't help.
  */
-export const countGroupUpgrades = (groupEntries: readonly TTicketQueueEntry[]): number => {
+export const countGroupUpgrades = (groupEntries: readonly ITicketQueueEntry[]): number => {
   const upgradesByFan = new Map<string, number>();
 
   for (const entry of groupEntries) {
@@ -139,11 +139,11 @@ export const countGroupUpgrades = (groupEntries: readonly TTicketQueueEntry[]): 
  * A reason names the mode that changed its points, e.g. `Waited 45 min (+90, Rush Hour)`.
  */
 export const scoreEntry = (
-  { entry, ticketValue, joinedQueueAtMs, groupUpgrades }: TScoringInput,
+  { entry, ticketValue, joinedQueueAtMs, groupUpgrades }: IScoringInput,
   nowMs: number,
-  { config, modeByKey }: TScoring = DEFAULT_SCORING,
-): TRankedEntry => {
-  const parts: TScorePart[] = [];
+  { config, modeByKey }: IScoring = DEFAULT_SCORING,
+): IRankedEntry => {
+  const parts: IScorePart[] = [];
 
   const waitedMinutes = Math.floor((nowMs - joinedQueueAtMs) / MS_PER_MINUTE);
   parts.push({

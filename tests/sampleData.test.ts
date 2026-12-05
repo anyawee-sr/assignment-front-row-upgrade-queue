@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { buildFrontRowUpgradeQueue } from '../src/core/buildFrontRowUpgradeQueue';
 import { EXCLUSION_REASONS } from '../src/core/exclusion';
-import type { TTicketQueueEntry } from '../src/core/types';
+import type { ITicketQueueEntry } from '../src/core/types';
 import { SAMPLE_ENTRIES, SAMPLE_EVENT_STARTS_AT, SAMPLE_NOW } from '../src/data/sample-data';
 
 const STATUSES: readonly string[] = ['waiting', 'upgraded', 'cancelled'];
@@ -9,7 +9,7 @@ const MEMBERSHIPS: readonly (string | undefined)[] = ['regular', 'vip', 'blocked
 
 const minutesLater = (minutes: number) => new Date(SAMPLE_NOW.getTime() + minutes * 60_000);
 
-const run = (entries: readonly TTicketQueueEntry[] = SAMPLE_ENTRIES, now = SAMPLE_NOW) =>
+const run = (entries: readonly ITicketQueueEntry[] = SAMPLE_ENTRIES, now = SAMPLE_NOW) =>
   buildFrontRowUpgradeQueue(entries, now);
 
 const reasonOf = (id: string, now = SAMPLE_NOW) =>
@@ -26,7 +26,7 @@ describe('sample data', () => {
     expect(new Set(ids).size).toBe(ids.length);
   });
 
-  // The JSON file is cast to TTicketQueueEntry[], so these checks replace the type check.
+  // The JSON file is cast to ITicketQueueEntry[], so these checks replace the type check.
   it.each(SAMPLE_ENTRIES.map((entry) => [entry.id, entry] as const))(
     'has valid fields in %s',
     (_id, entry) => {

@@ -1,11 +1,11 @@
-import type { TTicketQueueEntry } from './types';
+import type { ITicketQueueEntry } from './types';
 
-export type TParsedEntry = {
-  entry: TTicketQueueEntry;
+export interface IParsedEntry {
+  entry: ITicketQueueEntry;
   ticketValue: number | null;
   joinedQueueAtMs: number | null;
   eventStartsAtMs: number | null;
-};
+}
 
 export const parseTicketValue = (raw: unknown): number | null => {
   if (typeof raw === 'number') {
@@ -31,7 +31,7 @@ export const parseTime = (raw: unknown): number | null => {
   return Number.isNaN(ms) ? null : ms;
 };
 
-export const parseEntry = (entry: TTicketQueueEntry): TParsedEntry => ({
+export const parseEntry = (entry: ITicketQueueEntry): IParsedEntry => ({
   entry,
   ticketValue: parseTicketValue(entry.ticketValue),
   joinedQueueAtMs: parseTime(entry.joinedQueueAt),

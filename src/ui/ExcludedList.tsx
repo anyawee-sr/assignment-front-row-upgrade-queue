@@ -1,10 +1,10 @@
-import type { TExcludedEntry } from '../core/types';
+import type { IExcludedEntry } from '../core/types';
 
-type TExcludedListProps = {
-  excluded: readonly TExcludedEntry[];
-};
+interface IExcludedListProps {
+  excluded: readonly IExcludedEntry[];
+}
 
-export const ExcludedList = ({ excluded }: TExcludedListProps) => {
+export const ExcludedList = ({ excluded }: IExcludedListProps) => {
   if (excluded.length === 0) {
     return <p className="muted">No excluded entries.</p>;
   }

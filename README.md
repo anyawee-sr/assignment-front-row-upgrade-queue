@@ -175,10 +175,10 @@ Scores are rounded to 2 decimals before comparing, so floating point noise can't
 
 ```ts
 buildFrontRowUpgradeQueue(
-  entries: readonly TTicketQueueEntry[],
+  entries: readonly ITicketQueueEntry[],
   now: Date,
   options?: { modes?: { rushHour?: boolean; vipHour?: boolean; fairQueue?: boolean } },
-): TFrontRowUpgradeResult;
+): IFrontRowUpgradeResult;
 ```
 
 ### Changes to the given shape

@@ -1,19 +1,19 @@
 import { findModeLabel } from '../core/scoring';
-import type { TConfigKey, TScoring, TScoringConfig } from '../core/scoring';
+import type { TConfigKey, IScoring, IScoringConfig } from '../core/scoring';
 
-type TScoringRulesProps = {
-  scoring: TScoring;
-};
+interface IScoringRulesProps {
+  scoring: IScoring;
+}
 
-type TRule = {
+interface IRule {
   label: string;
-  describe: (config: TScoringConfig) => string;
+  describe: (config: IScoringConfig) => string;
   /** Config values the rule shows, so the row can name the mode that changed them. */
   configKeys: TConfigKey[];
-};
+}
 
 // Built from the same config the core scores with, so the rules always match the scores.
-const RULES: readonly TRule[] = [
+const RULES: readonly IRule[] = [
   {
     label: 'Waiting time',
     describe: (config) => `+${config.waitPointsPerMinute} per minute, no cap`,
@@ -49,7 +49,7 @@ const RULES: readonly TRule[] = [
   },
 ];
 
-export const ScoringRules = ({ scoring }: TScoringRulesProps) => (
+export const ScoringRules = ({ scoring }: IScoringRulesProps) => (
   <div className="rules">
     <table>
       <thead>
