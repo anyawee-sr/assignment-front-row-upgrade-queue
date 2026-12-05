@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { buildFrontRowUpgradeQueue } from '../core/buildFrontRowUpgradeQueue';
+import { createScoring } from '../core/scoring';
 import type { QueueModes } from '../core/types';
 import { SAMPLE_ENTRIES, SAMPLE_EVENT_STARTS_AT, SAMPLE_NOW } from '../data/sample-data';
 import { EntriesTable } from './EntriesTable';
@@ -7,6 +8,7 @@ import { ExcludedList } from './ExcludedList';
 import { FanGroupsList } from './FanGroupsList';
 import { ModeToggles } from './ModeToggles';
 import { RankedEntryCard } from './RankedEntryCard';
+import { ScoringRules } from './ScoringRules';
 import { TimeControls } from './TimeControls';
 import './styles.css';
 
@@ -63,16 +65,23 @@ export const App = () => {
         <p className="muted">One free front row upgrade, one representative per fan group.</p>
       </header>
 
-      <section className="panel toolbar">
-        <TimeControls
-          now={now}
-          eventStartsAt={SAMPLE_EVENT_STARTS_AT}
-          onAdvance={advance}
-          onReset={resetTime}
-          canReset={now.getTime() !== SAMPLE_NOW.getTime()}
-        />
-        <ModeToggles modes={modes} onToggle={toggleMode} />
-      </section>
+      <div className="columns ratio-1-2">
+        <section className="panel toolbar">
+          <TimeControls
+            now={now}
+            eventStartsAt={SAMPLE_EVENT_STARTS_AT}
+            onAdvance={advance}
+            onReset={resetTime}
+            canReset={now.getTime() !== SAMPLE_NOW.getTime()}
+          />
+          <ModeToggles modes={modes} onToggle={toggleMode} />
+        </section>
+
+        <section className="panel">
+          <h2>How scoring works</h2>
+          <ScoringRules scoring={createScoring(modes)} />
+        </section>
+      </div>
 
       <div className="columns">
         <section className="panel">

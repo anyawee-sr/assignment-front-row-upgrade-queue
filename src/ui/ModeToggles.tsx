@@ -28,8 +28,10 @@ export const ModeToggles = ({ modes, onToggle }: ModeTogglesProps) => (
           checked={modes[key] === true}
           onChange={(event) => onToggle(key, event.target.checked)}
         />
-        {label}
-        <span className="hint">{hint}</span>
+        <span className="mode-text">
+          {label}
+          <span className="hint">{hint}</span>
+        </span>
       </label>
     ))}
   </fieldset>

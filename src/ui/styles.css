@@ -73,6 +73,17 @@ h2 {
   gap: 16px;
 }
 
+/* One column on small screens, then 1:2. minmax(0, …) lets a column shrink below its content. */
+.columns.ratio-1-2 {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 900px) {
+  .columns.ratio-1-2 {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  }
+}
+
 .columns > .panel {
   margin-bottom: 16px;
 }
@@ -159,15 +170,41 @@ button:disabled {
   margin-bottom: 4px;
 }
 
+/* Checkbox lines up with the mode name, not the middle of both lines. */
 .modes label {
   display: flex;
   gap: 6px;
-  align-items: center;
+  align-items: baseline;
+}
+
+/* Mode name on the first line, its hint below. */
+.mode-text {
+  display: flex;
+  flex-direction: column;
 }
 
 .hint {
   color: var(--muted);
   font-size: 0.8rem;
+}
+
+/* Fixed column widths, so a mode chip appearing doesn't resize the columns. */
+.rules table {
+  table-layout: fixed;
+}
+
+.rules th:first-child {
+  width: 160px;
+}
+
+/* Long point rules wrap instead of scrolling. */
+.rules td {
+  white-space: normal;
+}
+
+.rules p {
+  margin: 12px 0 0;
+  font-size: 0.9rem;
 }
 
 .ranked + .ranked {
@@ -213,6 +250,7 @@ button:disabled {
   background: var(--score-bg);
   font-size: 0.8rem;
   font-weight: 600;
+  white-space: nowrap;
 }
 
 .groups {

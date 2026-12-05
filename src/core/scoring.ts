@@ -20,7 +20,7 @@ export type ScoringInput = {
   groupUpgrades: number;
 };
 
-type ConfigKey = keyof ScoringConfig;
+export type ConfigKey = keyof ScoringConfig;
 
 export type Scoring = {
   config: ScoringConfig;
@@ -101,7 +101,8 @@ const roundScore = (value: number): number => Math.round(value * 100) / 100;
 
 const formatPoints = (points: number): string => (points < 0 ? `${points}` : `+${points}`);
 
-const findModeLabel = (
+/** The first active mode that changed any of these config values. */
+export const findModeLabel = (
   configKeys: readonly ConfigKey[],
   modeByKey: Scoring['modeByKey'],
 ): string | undefined =>
