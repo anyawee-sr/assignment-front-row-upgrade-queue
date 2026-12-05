@@ -71,6 +71,42 @@ describe('buildFrontRowUpgradeQueue', () => {
     expect(grouped.sort()).toEqual(entries.map(({ id }) => id).sort());
   });
 
+  // Tests 1–4: `favorite` waited longest, so it wins unless the rule excludes it.
+  describe('cannot win', () => {
+    const run = (favorite: Partial<TTicketQueueEntry>) =>
+      buildFrontRowUpgradeQueue(
+        [
+          makeEntry({ id: 'favorite', joinedQueueAt: minutesFromNow(-120), ...favorite }),
+          makeEntry({ id: 'runner-up', joinedQueueAt: minutesFromNow(-30) }),
+        ],
+        TEST_NOW,
+      );
+
+    it('lets the favorite win when nothing excludes it', () => {
+      expect(run({}).winner?.entry.id).toBe('favorite');
+    });
+
+    it.each([
+      ['a cancelled entry', { status: 'cancelled' }, EXCLUSION_REASONS.cancelled],
+      [
+        'an entry after the concert starts',
+        { eventStartsAt: minutesFromNow(-1) },
+        EXCLUSION_REASONS.concertStarted,
+      ],
+      ['a blocked fan', { membership: 'blocked' }, EXCLUSION_REASONS.blocked],
+      ['an invalid ticket value', { ticketValue: 'abc' }, EXCLUSION_REASONS.invalidTicketValue],
+      ['a zero ticket value', { ticketValue: 0 }, EXCLUSION_REASONS.nonPositiveTicketValue],
+    ] as const)('%s', (_name, favorite: Partial<TTicketQueueEntry>, reason) => {
+      const result = run(favorite);
+
+      expect(result.winner?.entry.id).toBe('runner-up');
+      expect(result.topCandidates.map(({ entry }) => entry.id)).toEqual(['runner-up']);
+      expect(result.excludedEntries).toEqual([
+        { entry: expect.objectContaining({ id: 'favorite' }), reason },
+      ]);
+    });
+  });
+
   // Test 7
   it('gives the same winner for the same input', () => {
     const entries = sampleEntries();
