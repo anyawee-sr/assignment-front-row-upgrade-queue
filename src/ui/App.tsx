@@ -40,8 +40,11 @@ export const App = () => {
     setNow((current) => new Date(current.getTime() + minutes * MS_PER_MINUTE));
   };
 
-  const reset = () => {
+  const resetTime = () => {
     setNow(SAMPLE_NOW);
+  };
+
+  const resetLoyalty = () => {
     setLoyaltyOverrides({});
   };
 
@@ -65,7 +68,8 @@ export const App = () => {
           now={now}
           eventStartsAt={SAMPLE_EVENT_STARTS_AT}
           onAdvance={advance}
-          onReset={reset}
+          onReset={resetTime}
+          canReset={now.getTime() !== SAMPLE_NOW.getTime()}
         />
         <ModeToggles modes={modes} onToggle={toggleMode} />
       </section>
@@ -105,7 +109,17 @@ export const App = () => {
       </div>
 
       <section className="panel">
-        <h2>All entries</h2>
+        <div className="panel-header">
+          <h2>All entries</h2>
+          <button
+            type="button"
+            className="secondary"
+            onClick={resetLoyalty}
+            disabled={Object.keys(loyaltyOverrides).length === 0}
+          >
+            Reset loyalty
+          </button>
+        </div>
         <EntriesTable entries={entries} result={result} onLoyaltyChange={changeLoyalty} />
       </section>
     </main>

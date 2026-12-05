@@ -5,6 +5,7 @@ type TimeControlsProps = {
   eventStartsAt: Date;
   onAdvance: (minutes: number) => void;
   onReset: () => void;
+  canReset: boolean;
 };
 
 const STEPS = [
@@ -24,7 +25,13 @@ const describeEventStart = (now: Date, eventStartsAt: Date): string => {
   return `Concert starts ${formatTime(eventStartsAt)} (in ${formatDuration(remainingMs)})`;
 };
 
-export const TimeControls = ({ now, eventStartsAt, onAdvance, onReset }: TimeControlsProps) => (
+export const TimeControls = ({
+  now,
+  eventStartsAt,
+  onAdvance,
+  onReset,
+  canReset,
+}: TimeControlsProps) => (
   <div className="controls">
     <div className="clock">
       <p>
@@ -40,8 +47,8 @@ export const TimeControls = ({ now, eventStartsAt, onAdvance, onReset }: TimeCon
         </button>
       ))}
 
-      <button type="button" className="secondary" onClick={onReset}>
-        Reset
+      <button type="button" className="secondary" onClick={onReset} disabled={!canReset}>
+        Reset time
       </button>
     </div>
   </div>

@@ -127,6 +127,24 @@ button.secondary {
   color: var(--accent);
 }
 
+button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* Heading on the left, its action button on the right. */
+.panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.panel-header h2 {
+  margin: 0;
+}
+
 .modes {
   display: flex;
   flex-wrap: wrap;
