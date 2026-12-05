@@ -8,6 +8,7 @@ The logic is a pure TypeScript function, `buildFrontRowUpgradeQueue(entries, now
 
 **Live demo:** https://assignment-front-row-upgrade-queue.vercel.app/
 
+https://github.com/user-attachments/assets/39c1d46b-9d9a-46c9-bdeb-3c7060bd9074
 ![The demo page: winner, top candidates, fan groups and excluded entries](docs/screenshot.png)
 
 ## Contents
