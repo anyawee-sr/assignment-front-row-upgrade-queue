@@ -2,7 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { buildFrontRowUpgradeQueue } from '../src/core/buildFrontRowUpgradeQueue';
 import { EXCLUSION_REASONS } from '../src/core/exclusion';
 import type { TicketQueueEntry } from '../src/core/types';
-import { SAMPLE_ENTRIES, SAMPLE_NOW } from '../src/data/sample-data';
+import { SAMPLE_ENTRIES, SAMPLE_EVENT_STARTS_AT, SAMPLE_NOW } from '../src/data/sample-data';
+
+const STATUSES: readonly string[] = ['waiting', 'upgraded', 'cancelled'];
+const MEMBERSHIPS: readonly (string | undefined)[] = ['regular', 'vip', 'blocked', undefined];
 
 const minutesLater = (minutes: number) => new Date(SAMPLE_NOW.getTime() + minutes * 60_000);
 
@@ -21,6 +24,24 @@ describe('sample data', () => {
   it('has unique ids', () => {
     const ids = SAMPLE_ENTRIES.map(({ id }) => id);
     expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  // The JSON file is cast to TicketQueueEntry[], so these checks replace the type check.
+  it.each(SAMPLE_ENTRIES.map((entry) => [entry.id, entry] as const))(
+    'has valid fields in %s',
+    (_id, entry) => {
+      expect(entry.fanId).toEqual(expect.any(String));
+      expect(entry.fanName).toEqual(expect.any(String));
+      expect(entry.joinedQueueAt).toEqual(expect.any(String));
+      expect(STATUSES).toContain(entry.status);
+      expect(MEMBERSHIPS).toContain(entry.membership);
+    },
+  );
+
+  it('uses the same event start time as the page shows', () => {
+    for (const entry of SAMPLE_ENTRIES) {
+      expect(Date.parse(entry.eventStartsAt)).toBe(SAMPLE_EVENT_STARTS_AT.getTime());
+    }
   });
 
   it('starts with Jon winning, Daenerys and Arya close behind', () => {
