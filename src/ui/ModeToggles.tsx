@@ -12,9 +12,9 @@ type TModeOption = {
 };
 
 const MODES: readonly TModeOption[] = [
-  { key: 'rushHour', label: 'Rush Hour', hint: 'Wait points x2, long wait bonus from 30 min' },
-  { key: 'vipHour', label: 'VIP Hour', hint: 'VIP bonus +15 → +25' },
-  { key: 'fairQueue', label: 'Fair Queue', hint: 'Recent upgrade penalty -15 → -30' },
+  { key: 'rushHour', label: 'Rush Hour', hint: 'Waiting time counts more' },
+  { key: 'vipHour', label: 'VIP Hour', hint: 'Bigger VIP bonus' },
+  { key: 'fairQueue', label: 'Fair Queue', hint: 'Bigger penalty for recent upgrades' },
 ];
 
 export const ModeToggles = ({ modes, onToggle }: TModeTogglesProps) => (
