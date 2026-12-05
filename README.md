@@ -47,6 +47,7 @@ A summary of the take-home assignment:
 - React 19
 - Vite
 - Vitest
+- Playwright (one end-to-end test)
 - ESLint and Prettier
 - husky and lint-staged
 - tsx (runs the benchmark)
@@ -67,17 +68,18 @@ Then open the URL Vite prints, usually http://localhost:5173.
 
 ## Scripts
 
-| Script               | What it does                                                                 |
-| -------------------- | ---------------------------------------------------------------------------- |
-| `npm run dev`        | Starts the demo page                                                         |
-| `npm run build`      | Type-checks, then builds the page into `dist/`                               |
-| `npm run preview`    | Serves the built page                                                        |
-| `npm test`           | Runs all 197 tests once, including a 100k-entry performance test             |
-| `npm run test:watch` | Runs the tests again on every change                                         |
-| `npm run bench`      | Times 10k, 100k and 500k generated entries (see [Performance](#performance)) |
-| `npm run typecheck`  | Checks types with TypeScript                                                 |
-| `npm run lint`       | Checks the code with ESLint (`lint:fix` fixes what it can)                   |
-| `npm run format`     | Formats every file with Prettier (`format:check` only checks)                |
+| Script               | What it does                                                                                                |
+| -------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `npm run dev`        | Starts the demo page                                                                                        |
+| `npm run build`      | Type-checks, then builds the page into `dist/`                                                              |
+| `npm run preview`    | Serves the built page                                                                                       |
+| `npm test`           | Runs all 197 tests once, including a 100k-entry performance test                                            |
+| `npm run test:watch` | Runs the tests again on every change                                                                        |
+| `npm run test:e2e`   | Builds the page and runs the end-to-end test in Chromium (run `npx playwright install chromium` once first) |
+| `npm run bench`      | Times 10k, 100k and 500k generated entries (see [Performance](#performance))                                |
+| `npm run typecheck`  | Checks types with TypeScript                                                                                |
+| `npm run lint`       | Checks the code with ESLint (`lint:fix` fixes what it can)                                                  |
+| `npm run format`     | Formats every file with Prettier (`format:check` only checks)                                               |
 
 A pre-commit hook (husky and lint-staged) runs ESLint and Prettier on the files you commit.
 
@@ -266,7 +268,7 @@ Reasons name the mode that changed their points, for example `Waited 45 min (+90
 - **Report every exclusion reason,** not just the first one.
 - **Use less memory.** The result takes about twice the memory of the input, mostly the reason strings. They could be built only when shown.
 - **Handle 100k entries on the page** with a virtualized table. The algorithm is fast enough; rendering 100k table rows is what would freeze the browser.
-- **Test the page,** with React Testing Library tests for the buttons and inputs, and a Playwright smoke test in a real browser. Today the tests cover the logic only.
+- **Test the page more,** with React Testing Library tests for each control and more Playwright flows (the other modes, excluded entries). Today one end-to-end test covers the main flow, and the rest of the tests cover the logic.
 
 ## Performance
 

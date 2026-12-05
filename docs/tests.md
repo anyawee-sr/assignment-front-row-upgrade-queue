@@ -41,6 +41,10 @@ The task asks for at least two. Each is marked with a `// EN` comment. Rows star
 | E11 | Empty input, or everyone excluded → `winner: null`                         | No crash and no fake winner                                          | [buildFrontRowUpgradeQueue.test.ts:176](../tests/buildFrontRowUpgradeQueue.test.ts#L176), [:186](../tests/buildFrontRowUpgradeQueue.test.ts#L186) |
 | E12 | [Task 9] 100,000 entries in under 3 seconds                                | Catches a change that makes grouping compare every pair              | [performance.test.ts:10](../tests/performance.test.ts#L10)                                                                                        |
 
+## End-to-end test
+
+[e2e/happy-flow.spec.ts](../e2e/happy-flow.spec.ts) runs the built page in Chromium with Playwright (`npm run test:e2e`). It checks the main flow of the page from section 8 of the task: Jon wins at 18:00, **+15 min** makes Daenerys win, **Reset time** brings Jon back, raising Daenerys's loyalty points makes her win, **Reset loyalty** brings Jon back, and turning on **Rush Hour** changes the rules table to +2 per minute and makes Daenerys win again. It isn't part of `npm test` or CI.
+
 ## Other test files
 
 | File                                                        | What it covers                                        |
