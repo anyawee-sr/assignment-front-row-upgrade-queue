@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { groupEntries } from '../src/core/grouping';
-import type { TicketQueueEntry } from '../src/core/types';
+import type { TTicketQueueEntry } from '../src/core/types';
 import { makeEntry } from './helpers/makeEntry';
 
-const groupIds = (entries: TicketQueueEntry[]) =>
+const groupIds = (entries: TTicketQueueEntry[]) =>
   groupEntries(entries).map((group) => group.entries.map((entry) => entry.id));
 
 describe('groupEntries', () => {

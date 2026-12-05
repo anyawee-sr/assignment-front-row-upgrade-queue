@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { buildFrontRowUpgradeQueue } from '../core/buildFrontRowUpgradeQueue';
 import { createScoring } from '../core/scoring';
-import type { QueueModes } from '../core/types';
+import type { TQueueModes } from '../core/types';
 import { SAMPLE_ENTRIES, SAMPLE_EVENT_STARTS_AT, SAMPLE_NOW } from '../data/sample-data';
 import { EntriesTable } from './EntriesTable';
 import { ExcludedList } from './ExcludedList';
@@ -13,14 +13,14 @@ import { TimeControls } from './TimeControls';
 import './styles.css';
 
 /** Loyalty points typed in the table, by entry id. */
-type LoyaltyOverrides = Record<string, number>;
+type TLoyaltyOverrides = Record<string, number>;
 
 const MS_PER_MINUTE = 60_000;
 
 export const App = () => {
   const [now, setNow] = useState(SAMPLE_NOW);
-  const [modes, setModes] = useState<QueueModes>({});
-  const [loyaltyOverrides, setLoyaltyOverrides] = useState<LoyaltyOverrides>({});
+  const [modes, setModes] = useState<TQueueModes>({});
+  const [loyaltyOverrides, setLoyaltyOverrides] = useState<TLoyaltyOverrides>({});
 
   // New entry objects with the edited points; the sample data itself is never changed.
   const entries = useMemo(
@@ -50,7 +50,7 @@ export const App = () => {
     setLoyaltyOverrides({});
   };
 
-  const toggleMode = (mode: keyof QueueModes, enabled: boolean) => {
+  const toggleMode = (mode: keyof TQueueModes, enabled: boolean) => {
     setModes((current) => ({ ...current, [mode]: enabled }));
   };
 

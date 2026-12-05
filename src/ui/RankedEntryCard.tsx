@@ -1,11 +1,11 @@
-import type { RankedEntry } from '../core/types';
+import type { TRankedEntry } from '../core/types';
 
-type RankedEntryCardProps = {
-  ranked: RankedEntry;
+type TRankedEntryCardProps = {
+  ranked: TRankedEntry;
   rank?: number;
 };
 
-export const RankedEntryCard = ({ ranked, rank }: RankedEntryCardProps) => (
+export const RankedEntryCard = ({ ranked, rank }: TRankedEntryCardProps) => (
   <article className="ranked">
     <header>
       {rank !== undefined && <span className="rank">#{rank}</span>}

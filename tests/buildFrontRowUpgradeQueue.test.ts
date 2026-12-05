@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { buildFrontRowUpgradeQueue } from '../src/core/buildFrontRowUpgradeQueue';
 import { EXCLUSION_REASONS } from '../src/core/exclusion';
-import type { FrontRowUpgradeResult, TicketQueueEntry } from '../src/core/types';
+import type { TFrontRowUpgradeResult, TTicketQueueEntry } from '../src/core/types';
 import { makeEntry, minutesFromNow, TEST_NOW } from './helpers/makeEntry';
 
 const deepFreeze = <T>(value: T): T => {
@@ -13,14 +13,14 @@ const deepFreeze = <T>(value: T): T => {
   return value;
 };
 
-const summarize = (result: FrontRowUpgradeResult) => ({
+const summarize = (result: TFrontRowUpgradeResult) => ({
   winner: result.winner?.entry.id ?? null,
   topCandidates: result.topCandidates.map(({ entry }) => entry.id),
   fanGroups: result.fanGroups.map(({ id, representative }) => [id, representative?.entry.id]),
   excludedEntries: result.excludedEntries.map(({ entry, reason }) => [entry.id, reason]),
 });
 
-const sampleEntries = (): TicketQueueEntry[] => [
+const sampleEntries = (): TTicketQueueEntry[] => [
   makeEntry({ id: 'a', joinedQueueAt: minutesFromNow(-90) }),
   makeEntry({ id: 'b', joinedQueueAt: minutesFromNow(-50), deviceId: 'shared' }),
   makeEntry({ id: 'c', joinedQueueAt: minutesFromNow(-70), deviceId: 'shared' }),

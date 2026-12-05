@@ -1,29 +1,29 @@
 import { buildKeys, KEY_PREFIXES } from './normalize';
-import type { TicketQueueEntry } from './types';
-import { createUnionFind, type UnionFind } from './unionFind';
+import type { TTicketQueueEntry } from './types';
+import { createUnionFind, type TUnionFind } from './unionFind';
 
-export type EntryGroup = {
+export type TEntryGroup = {
   /** `group:<smallest id in the group>` */
   id: string;
   /** Sorted by id. */
-  entries: TicketQueueEntry[];
+  entries: TTicketQueueEntry[];
   connectionReasons: string[];
 };
 
-type SharedKey = {
+type TSharedKey = {
   labelOrder: number;
   value: string;
   reason: string;
 };
 
-type KeyUsage = {
+type TKeyUsage = {
   first: number;
   indexes: number[];
 };
 
-type LinkedEntries = {
-  unionFind: UnionFind;
-  indexesByKey: Map<string, KeyUsage>;
+type TLinkedEntries = {
+  unionFind: TUnionFind;
+  indexesByKey: Map<string, TKeyUsage>;
 };
 
 const MAX_IDS_IN_REASON = 5;
@@ -55,7 +55,7 @@ const formatIds = (ids: string[]): string => {
   return hidden > 0 ? `${shown} +${hidden} more` : shown;
 };
 
-const describeSharedKey = (key: string, ids: string[]): SharedKey => {
+const describeSharedKey = (key: string, ids: string[]): TSharedKey => {
   const labelOrder = KEY_LABELS.findIndex(({ prefix }) => key.startsWith(prefix));
   const { prefix, label } = KEY_LABELS[labelOrder] ?? { prefix: '', label: 'Shared' };
   const value = key.slice(prefix.length);
@@ -63,14 +63,14 @@ const describeSharedKey = (key: string, ids: string[]): SharedKey => {
   return { labelOrder, value, reason: `${label} ${value}: ${formatIds(ids)}` };
 };
 
-const compareSharedKeys = (a: SharedKey, b: SharedKey): number =>
+const compareSharedKeys = (a: TSharedKey, b: TSharedKey): number =>
   a.labelOrder - b.labelOrder || compareIds(a.value, b.value);
 
 /** ช่วงที่ 1: เดินทุก entry แล้ว union กับ "คนแรก" ที่ใช้ key เดียวกัน (ไม่เทียบเป็นคู่) */
-const linkEntriesBySharedKeys = (entries: readonly TicketQueueEntry[]): LinkedEntries => {
+const linkEntriesBySharedKeys = (entries: readonly TTicketQueueEntry[]): TLinkedEntries => {
   const unionFind = createUnionFind(entries.length);
 
-  const indexesByKey = new Map<string, KeyUsage>();
+  const indexesByKey = new Map<string, TKeyUsage>();
 
   entries.forEach((entry, index) => {
     for (const key of buildKeys(entry)) {
@@ -89,7 +89,7 @@ const linkEntriesBySharedKeys = (entries: readonly TicketQueueEntry[]): LinkedEn
 };
 
 /** ช่วงที่ 2: จัดสมาชิกเข้ากลุ่มตามหัวหน้า (findRoot) */
-const collectMembersByRoot = (size: number, unionFind: UnionFind): Map<number, number[]> => {
+const collectMembersByRoot = (size: number, unionFind: TUnionFind): Map<number, number[]> => {
   const indexesByRoot = new Map<number, number[]>();
 
   for (let index = 0; index < size; index++) {
@@ -108,10 +108,10 @@ const collectMembersByRoot = (size: number, unionFind: UnionFind): Map<number, n
 
 /** ช่วงที่ 3: สร้าง reason ให้ key ที่มีคนใช้ร่วมกัน ≥ 2 คน แล้วใส่ไว้ที่กลุ่มของ key นั้น */
 const collectSharedKeysByRoot = (
-  entries: readonly TicketQueueEntry[],
-  { unionFind, indexesByKey }: LinkedEntries,
-): Map<number, SharedKey[]> => {
-  const sharedKeysByRoot = new Map<number, SharedKey[]>();
+  entries: readonly TTicketQueueEntry[],
+  { unionFind, indexesByKey }: TLinkedEntries,
+): Map<number, TSharedKey[]> => {
+  const sharedKeysByRoot = new Map<number, TSharedKey[]>();
 
   for (const [key, { first, indexes }] of indexesByKey) {
     if (indexes.length < 2) {
@@ -132,13 +132,13 @@ const collectSharedKeysByRoot = (
 
 /** ช่วงที่ 4: ประกอบผลลัพธ์ของกลุ่มเดียว และเรียงตาม id ให้ผลไม่ขึ้นกับลำดับ input */
 const toEntryGroup = (
-  entries: readonly TicketQueueEntry[],
+  entries: readonly TTicketQueueEntry[],
   indexes: number[],
-  sharedKeys: SharedKey[],
-): EntryGroup => {
+  sharedKeys: TSharedKey[],
+): TEntryGroup => {
   const groupMembers = indexes
     .map((index) => entries[index])
-    .filter((entry): entry is TicketQueueEntry => entry !== undefined)
+    .filter((entry): entry is TTicketQueueEntry => entry !== undefined)
     .sort((a, b) => compareIds(a.id, b.id));
 
   return {
@@ -155,7 +155,7 @@ const toEntryGroup = (
  * ทุก entry ถูกจัดกลุ่ม รวมถึงตัวที่จะถูกตัดสิทธิ์ทีหลัง
  * เพราะ entry ที่ถูกตัดสิทธิ์ยังเป็นตัวเชื่อมระหว่างอีกสองตัวได้
  */
-export const groupEntries = (entries: readonly TicketQueueEntry[]): EntryGroup[] => {
+export const groupEntries = (entries: readonly TTicketQueueEntry[]): TEntryGroup[] => {
   const linked = linkEntriesBySharedKeys(entries);
   const membersByRoot = collectMembersByRoot(entries.length, linked.unionFind);
   const sharedKeysByRoot = collectSharedKeysByRoot(entries, linked);

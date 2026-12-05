@@ -1,4 +1,4 @@
-import type { TicketQueueEntry } from './types';
+import type { TTicketQueueEntry } from './types';
 
 /** "+66" is not converted to a leading 0 (phones are assumed local format). */
 export const normalizePhone = (raw: string | null | undefined): string | null => {
@@ -32,7 +32,7 @@ export const KEY_PREFIXES = {
   payment: 'payment:',
 } as const;
 
-export const buildKeys = (entry: TicketQueueEntry): string[] => {
+export const buildKeys = (entry: TTicketQueueEntry): string[] => {
   const keys: string[] = [];
 
   const fanId = normalizeFanId(entry.fanId);

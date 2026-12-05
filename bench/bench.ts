@@ -3,7 +3,7 @@ import { performance } from 'node:perf_hooks';
 import { buildFrontRowUpgradeQueue } from '../src/core/buildFrontRowUpgradeQueue';
 import { BENCH_NOW, generateEntries } from './generateEntries';
 
-type BenchRow = {
+type TBenchRow = {
   entries: string;
   'median ms': number;
   'input MB': number;
@@ -38,7 +38,7 @@ const median = (values: number[]): number => {
   return sorted[Math.floor(sorted.length / 2)] ?? 0;
 };
 
-const measure = (size: number): BenchRow => {
+const measure = (size: number): TBenchRow => {
   const baseline = liveHeapBytes();
   const entries = generateEntries(size, SEED);
   const inputBytes = liveHeapBytes() - baseline;

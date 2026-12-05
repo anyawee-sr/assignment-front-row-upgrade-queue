@@ -2,10 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { buildFrontRowUpgradeQueue } from '../src/core/buildFrontRowUpgradeQueue';
 import { parseEntry } from '../src/core/parse';
 import { createScoring, DEFAULT_SCORING_CONFIG, scoreEntry } from '../src/core/scoring';
-import type { QueueModes, TicketQueueEntry } from '../src/core/types';
+import type { TQueueModes, TTicketQueueEntry } from '../src/core/types';
 import { makeEntry, minutesFromNow, TEST_NOW } from './helpers/makeEntry';
 
-const score = (overrides: Partial<TicketQueueEntry>, modes: QueueModes, groupUpgrades = 0) => {
+const score = (overrides: Partial<TTicketQueueEntry>, modes: TQueueModes, groupUpgrades = 0) => {
   const entry = makeEntry(overrides);
   const parsed = parseEntry(entry);
 
@@ -21,7 +21,7 @@ const score = (overrides: Partial<TicketQueueEntry>, modes: QueueModes, groupUpg
   );
 };
 
-const winnerId = (entries: TicketQueueEntry[], modes?: QueueModes) =>
+const winnerId = (entries: TTicketQueueEntry[], modes?: TQueueModes) =>
   buildFrontRowUpgradeQueue(entries, TEST_NOW, { modes }).winner?.entry.id;
 
 describe('createScoring', () => {

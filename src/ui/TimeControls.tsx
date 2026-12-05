@@ -1,6 +1,6 @@
 import { formatDuration, formatTime } from './format';
 
-type TimeControlsProps = {
+type TTimeControlsProps = {
   now: Date;
   eventStartsAt: Date;
   onAdvance: (minutes: number) => void;
@@ -31,7 +31,7 @@ export const TimeControls = ({
   onAdvance,
   onReset,
   canReset,
-}: TimeControlsProps) => (
+}: TTimeControlsProps) => (
   <div className="controls">
     <div className="clock">
       <p>

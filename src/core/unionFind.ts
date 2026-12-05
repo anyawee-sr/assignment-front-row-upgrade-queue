@@ -1,4 +1,4 @@
-export type UnionFind = {
+export type TUnionFind = {
   findRoot: (element: number) => number;
   /** Returns `true` if this call merged two separate groups. */
   union: (a: number, b: number) => boolean;
@@ -9,7 +9,7 @@ export type UnionFind = {
  * gives amortized O(α(n)) per operation (inverse Ackermann)
  * so it's effectively O(1), and grouping is O(n).
  */
-export const createUnionFind = (size: number): UnionFind => {
+export const createUnionFind = (size: number): TUnionFind => {
   const parent = new Int32Array(size);
   const setSize = new Int32Array(size).fill(1);
 

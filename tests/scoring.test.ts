@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { parseEntry } from '../src/core/parse';
 import { countGroupUpgrades, scoreEntry } from '../src/core/scoring';
-import type { TicketQueueEntry } from '../src/core/types';
+import type { TTicketQueueEntry } from '../src/core/types';
 import { makeEntry, minutesFromNow, TEST_NOW } from './helpers/makeEntry';
 
-const score = (overrides: Partial<TicketQueueEntry> = {}, groupUpgrades = 0) => {
+const score = (overrides: Partial<TTicketQueueEntry> = {}, groupUpgrades = 0) => {
   const entry = makeEntry(overrides);
   const parsed = parseEntry(entry);
 

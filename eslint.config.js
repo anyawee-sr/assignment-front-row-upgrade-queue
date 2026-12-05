@@ -25,4 +25,15 @@ export default defineConfig(
       curly: ['error', 'all'],
     },
   },
+  {
+    files: ['**/*.{ts,tsx}'],
+    rules: {
+      // The prefix is removed before the format check, so `TTicketQueueEntry` passes and `Tree` fails.
+      '@typescript-eslint/naming-convention': [
+        'error',
+        { selector: 'typeAlias', format: ['PascalCase'], prefix: ['T'] },
+        { selector: 'interface', format: ['PascalCase'], prefix: ['I'] },
+      ],
+    },
+  },
 );

@@ -1,5 +1,5 @@
-// Input shape — exactly as given in the task.
-export type TicketQueueEntry = {
+// Input shape — the task's `TicketQueueEntry`, renamed with the project's `T` prefix.
+export type TTicketQueueEntry = {
   id: string;
   fanId: string;
   fanName: string;
@@ -18,41 +18,41 @@ export type TicketQueueEntry = {
   paymentAccount?: string | null;
 };
 
-export type RankedEntry = {
-  entry: TicketQueueEntry;
+export type TRankedEntry = {
+  entry: TTicketQueueEntry;
   score: number;
   reasons: string[];
 };
 
-export type FanGroup = {
+export type TFanGroup = {
   /** `group:<smallest entry id in the group>` */
   id: string;
-  entries: TicketQueueEntry[];
+  entries: TTicketQueueEntry[];
   /** Best eligible entry of the group, or null when no entry is eligible. */
-  representative: RankedEntry | null;
+  representative: TRankedEntry | null;
   connectionReasons: string[];
 };
 
-export type ExcludedEntry = {
-  entry: TicketQueueEntry;
+export type TExcludedEntry = {
+  entry: TTicketQueueEntry;
   reason: string;
 };
 
-export type FrontRowUpgradeResult = {
-  winner: RankedEntry | null;
+export type TFrontRowUpgradeResult = {
+  winner: TRankedEntry | null;
   /** Added: best representatives, highest first (up to 3). */
-  topCandidates: RankedEntry[];
+  topCandidates: TRankedEntry[];
   /** Every entry belongs to exactly one group (singletons included). */
-  fanGroups: FanGroup[];
-  excludedEntries: ExcludedEntry[];
+  fanGroups: TFanGroup[];
+  excludedEntries: TExcludedEntry[];
 };
 
-export type QueueModes = {
+export type TQueueModes = {
   rushHour?: boolean;
   vipHour?: boolean;
   fairQueue?: boolean;
 };
 
-export type BuildQueueOptions = {
-  modes?: QueueModes;
+export type TBuildQueueOptions = {
+  modes?: TQueueModes;
 };

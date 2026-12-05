@@ -1,6 +1,6 @@
-import type { QueueModes, RankedEntry, TicketQueueEntry } from './types';
+import type { TQueueModes, TRankedEntry, TTicketQueueEntry } from './types';
 
-export type ScoringConfig = {
+export type TScoringConfig = {
   waitPointsPerMinute: number;
   longWaitMinutes: number;
   longWaitBonus: number;
@@ -12,36 +12,36 @@ export type ScoringConfig = {
   penaltyPerRecentUpgrade: number;
 };
 
-export type ScoringInput = {
-  entry: TicketQueueEntry;
+export type TScoringInput = {
+  entry: TTicketQueueEntry;
   ticketValue: number;
   joinedQueueAtMs: number;
   /** Recent upgrades of the whole fan group, from `countGroupUpgrades`. */
   groupUpgrades: number;
 };
 
-export type ConfigKey = keyof ScoringConfig;
+export type TConfigKey = keyof TScoringConfig;
 
-export type Scoring = {
-  config: ScoringConfig;
+export type TScoring = {
+  config: TScoringConfig;
   /** Name of the mode that changed each config value, shown in reasons. */
-  modeByKey: Partial<Record<ConfigKey, string>>;
+  modeByKey: Partial<Record<TConfigKey, string>>;
 };
 
-type ModeOverride = {
-  mode: keyof QueueModes;
+type TModeOverride = {
+  mode: keyof TQueueModes;
   label: string;
-  overrides: Partial<ScoringConfig>;
+  overrides: Partial<TScoringConfig>;
 };
 
-type ScorePart = {
+type TScorePart = {
   points: number;
   label: string;
   /** Config values this part uses, so a reason can say which mode changed it. */
-  configKeys: ConfigKey[];
+  configKeys: TConfigKey[];
 };
 
-export const DEFAULT_SCORING_CONFIG: ScoringConfig = {
+export const DEFAULT_SCORING_CONFIG: TScoringConfig = {
   waitPointsPerMinute: 1,
   longWaitMinutes: 60,
   longWaitBonus: 20,
@@ -54,7 +54,7 @@ export const DEFAULT_SCORING_CONFIG: ScoringConfig = {
 };
 
 /** Each mode changes different values, so any modes can be on at the same time. */
-const MODE_OVERRIDES: readonly ModeOverride[] = [
+const MODE_OVERRIDES: readonly TModeOverride[] = [
   {
     mode: 'rushHour',
     label: 'Rush Hour',
@@ -75,9 +75,9 @@ const MODE_OVERRIDES: readonly ModeOverride[] = [
 const MS_PER_MINUTE = 60_000;
 
 /** Applies every active mode on top of the default config. */
-export const createScoring = (modes: QueueModes = {}): Scoring => {
+export const createScoring = (modes: TQueueModes = {}): TScoring => {
   const config = { ...DEFAULT_SCORING_CONFIG };
-  const modeByKey: Scoring['modeByKey'] = {};
+  const modeByKey: TScoring['modeByKey'] = {};
 
   for (const { mode, label, overrides } of MODE_OVERRIDES) {
     if (modes[mode] !== true) {
@@ -86,7 +86,7 @@ export const createScoring = (modes: QueueModes = {}): Scoring => {
 
     Object.assign(config, overrides);
 
-    for (const key of Object.keys(overrides) as ConfigKey[]) {
+    for (const key of Object.keys(overrides) as TConfigKey[]) {
       modeByKey[key] = label;
     }
   }
@@ -103,8 +103,8 @@ const formatPoints = (points: number): string => (points < 0 ? `${points}` : `+$
 
 /** The first active mode that changed any of these config values. */
 export const findModeLabel = (
-  configKeys: readonly ConfigKey[],
-  modeByKey: Scoring['modeByKey'],
+  configKeys: readonly TConfigKey[],
+  modeByKey: TScoring['modeByKey'],
 ): string | undefined =>
   configKeys.map((key) => modeByKey[key]).find((label) => label !== undefined);
 
@@ -115,7 +115,7 @@ const plural = (count: number, word: string): string => `${count} ${word}${count
  * Taking the highest per fanId avoids counting one account twice when it has several entries.
  * Every entry counts, including excluded ones, so spreading upgrades over accounts doesn't help.
  */
-export const countGroupUpgrades = (groupEntries: readonly TicketQueueEntry[]): number => {
+export const countGroupUpgrades = (groupEntries: readonly TTicketQueueEntry[]): number => {
   const upgradesByFan = new Map<string, number>();
 
   for (const entry of groupEntries) {
@@ -139,11 +139,11 @@ export const countGroupUpgrades = (groupEntries: readonly TicketQueueEntry[]): n
  * A reason names the mode that changed its points, e.g. `Waited 45 min (+90, Rush Hour)`.
  */
 export const scoreEntry = (
-  { entry, ticketValue, joinedQueueAtMs, groupUpgrades }: ScoringInput,
+  { entry, ticketValue, joinedQueueAtMs, groupUpgrades }: TScoringInput,
   nowMs: number,
-  { config, modeByKey }: Scoring = DEFAULT_SCORING,
-): RankedEntry => {
-  const parts: ScorePart[] = [];
+  { config, modeByKey }: TScoring = DEFAULT_SCORING,
+): TRankedEntry => {
+  const parts: TScorePart[] = [];
 
   const waitedMinutes = Math.floor((nowMs - joinedQueueAtMs) / MS_PER_MINUTE);
   parts.push({

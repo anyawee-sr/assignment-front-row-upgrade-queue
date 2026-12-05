@@ -1,4 +1,4 @@
-import type { TicketQueueEntry } from '../../src/core/types';
+import type { TTicketQueueEntry } from '../../src/core/types';
 
 export const TEST_NOW = new Date('2026-12-02T18:00:00.000Z');
 
@@ -8,7 +8,7 @@ let counter = 0;
  * Builds a valid, eligible entry. Every field has a sensible default and
  * identifiers are unique per call, so entries never link unless a test says so.
  */
-export const makeEntry = (overrides: Partial<TicketQueueEntry> = {}): TicketQueueEntry => {
+export const makeEntry = (overrides: Partial<TTicketQueueEntry> = {}): TTicketQueueEntry => {
   counter += 1;
   const n = String(counter).padStart(4, '0');
   return {

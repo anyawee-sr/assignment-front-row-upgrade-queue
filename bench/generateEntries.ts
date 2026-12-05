@@ -1,6 +1,6 @@
-import type { TicketQueueEntry } from '../src/core/types';
+import type { TTicketQueueEntry } from '../src/core/types';
 
-type Random = () => number;
+type TRandom = () => number;
 
 /** Fixed "now" for generated data, so every run scores the same way. */
 export const BENCH_NOW = new Date('2026-12-12T18:00:00+07:00');
@@ -18,7 +18,7 @@ const ENTRIES_PER_SHARED_DEVICE = 4;
  * mulberry32: a tiny seeded random number generator (returns 0 ≤ n < 1).
  * Only used to generate test data
  */
-const mulberry32 = (seed: number): Random => {
+const mulberry32 = (seed: number): TRandom => {
   let state = seed >>> 0;
 
   return () => {
@@ -33,7 +33,7 @@ const mulberry32 = (seed: number): Random => {
 
 const pad = (value: number): string => String(value).padStart(8, '0');
 
-const pickStatus = (random: Random): TicketQueueEntry['status'] => {
+const pickStatus = (random: TRandom): TTicketQueueEntry['status'] => {
   const roll = random();
 
   if (roll < 0.05) {
@@ -47,7 +47,7 @@ const pickStatus = (random: Random): TicketQueueEntry['status'] => {
   return 'waiting';
 };
 
-const pickMembership = (random: Random): TicketQueueEntry['membership'] => {
+const pickMembership = (random: TRandom): TTicketQueueEntry['membership'] => {
   const roll = random();
 
   if (roll < 0.01) {
@@ -61,7 +61,7 @@ const pickMembership = (random: Random): TicketQueueEntry['membership'] => {
   return 'regular';
 };
 
-const pickTicketValue = (random: Random): TicketQueueEntry['ticketValue'] => {
+const pickTicketValue = (random: TRandom): TTicketQueueEntry['ticketValue'] => {
   const roll = random();
 
   if (roll < 0.02) {
@@ -89,7 +89,7 @@ const chainLinks = (position: number) => ({
  * one huge group sharing a device (~10k entries), one long chain (~1k entries),
  * ~20% of the rest sharing a device in small groups, ~5% cancelled.
  */
-export const generateEntries = (count: number, seed: number): TicketQueueEntry[] => {
+export const generateEntries = (count: number, seed: number): TTicketQueueEntry[] => {
   const random = mulberry32(seed);
   const hugeGroupSize = Math.min(HUGE_GROUP_SIZE, Math.floor(count / 10));
   const chainLength = Math.min(CHAIN_LENGTH, Math.floor(count / 100));
@@ -98,13 +98,13 @@ export const generateEntries = (count: number, seed: number): TicketQueueEntry[]
     Math.floor((count * SHARED_DEVICE_RATE) / ENTRIES_PER_SHARED_DEVICE),
   );
 
-  const entries: TicketQueueEntry[] = [];
+  const entries: TTicketQueueEntry[] = [];
 
   for (let index = 0; index < count; index++) {
     const id = `g${pad(index)}`;
     const chainPosition = index - hugeGroupSize;
 
-    let links: Pick<TicketQueueEntry, 'phoneNumber' | 'deviceId'> = {
+    let links: Pick<TTicketQueueEntry, 'phoneNumber' | 'deviceId'> = {
       phoneNumber: `08${pad(index)}`,
       deviceId: `dev-${index}`,
     };

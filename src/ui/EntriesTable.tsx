@@ -1,14 +1,14 @@
-import type { FrontRowUpgradeResult, TicketQueueEntry } from '../core/types';
+import type { TFrontRowUpgradeResult, TTicketQueueEntry } from '../core/types';
 import { formatTime } from './format';
 
-type EntriesTableProps = {
-  entries: readonly TicketQueueEntry[];
-  result: FrontRowUpgradeResult;
+type TEntriesTableProps = {
+  entries: readonly TTicketQueueEntry[];
+  result: TFrontRowUpgradeResult;
   onLoyaltyChange: (entryId: string, points: number) => void;
 };
 
 /** One line per entry: excluded, the group's representative, or eligible but not the group's best. */
-const describeEntries = (result: FrontRowUpgradeResult): Map<string, string> => {
+const describeEntries = (result: TFrontRowUpgradeResult): Map<string, string> => {
   const statusById = new Map<string, string>();
 
   for (const { entry, reason } of result.excludedEntries) {
@@ -26,7 +26,7 @@ const describeEntries = (result: FrontRowUpgradeResult): Map<string, string> => 
 
 const toPoints = (value: number): number => (Number.isFinite(value) ? Math.max(0, value) : 0);
 
-export const EntriesTable = ({ entries, result, onLoyaltyChange }: EntriesTableProps) => {
+export const EntriesTable = ({ entries, result, onLoyaltyChange }: TEntriesTableProps) => {
   const statusById = describeEntries(result);
 
   return (
