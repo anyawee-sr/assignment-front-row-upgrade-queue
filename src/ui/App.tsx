@@ -1,8 +1,9 @@
 import { useMemo, useState } from 'react';
 import { buildFrontRowUpgradeQueue } from '../core/buildFrontRowUpgradeQueue';
 import { createScoring } from '../core/scoring';
-import type { IQueueModes } from '../core/types';
-import { SAMPLE_ENTRIES, SAMPLE_EVENT_STARTS_AT, SAMPLE_NOW } from '../data/sample-data';
+import type { IQueueModes, ITicketQueueEntry } from '../core/types';
+import { SAMPLE_EVENT_STARTS_AT, SAMPLE_NOW } from '../data/sample-data';
+import sampleEntries from '../data/sample-entries.json';
 import { EntriesTable } from './EntriesTable';
 import { ExcludedList } from './ExcludedList';
 import { FanGroupsList } from './FanGroupsList';
@@ -16,6 +17,12 @@ import './styles.css';
 type TLoyaltyOverrides = Record<string, number>;
 
 const MS_PER_MINUTE = 60_000;
+
+/**
+ * TypeScript reads `status` in a JSON file as any string, not one of the allowed values,
+ * so `as` tells it to trust the data. tests/sampleData.test.ts checks the values instead.
+ */
+const SAMPLE_ENTRIES = sampleEntries as readonly ITicketQueueEntry[];
 
 export const App = () => {
   const [now, setNow] = useState(SAMPLE_NOW);

@@ -2,7 +2,11 @@ import { describe, expect, it } from 'vitest';
 import { buildFrontRowUpgradeQueue } from '../src/core/buildFrontRowUpgradeQueue';
 import { EXCLUSION_REASONS } from '../src/core/exclusion';
 import type { ITicketQueueEntry } from '../src/core/types';
-import { SAMPLE_ENTRIES, SAMPLE_EVENT_STARTS_AT, SAMPLE_NOW } from '../src/data/sample-data';
+import { SAMPLE_EVENT_STARTS_AT, SAMPLE_NOW } from '../src/data/sample-data';
+import sampleEntries from '../src/data/sample-entries.json';
+
+// Same cast as App.tsx; the "has valid fields" tests below check what the cast assumes.
+const SAMPLE_ENTRIES = sampleEntries as readonly ITicketQueueEntry[];
 
 const STATUSES: readonly string[] = ['waiting', 'upgraded', 'cancelled'];
 const MEMBERSHIPS: readonly (string | undefined)[] = ['regular', 'vip', 'blocked', undefined];
