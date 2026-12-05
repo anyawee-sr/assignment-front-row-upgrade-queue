@@ -12,22 +12,6 @@ https://github.com/user-attachments/assets/39c1d46b-9d9a-46c9-bdeb-3c7060bd9074
 
 ![The demo page: winner, top candidates, fan groups and excluded entries](docs/screenshot.png)
 
-## Contents
-
-- [The task](#the-task)
-- [Tech stack](#tech-stack)
-- [Getting started](#getting-started)
-- [Scripts](#scripts)
-- [Trying the demo](#trying-the-demo)
-- [How it works](#how-it-works)
-- [API](#api)
-- [Assumptions](#assumptions)
-- [Answers](#answers)
-- [Performance](#performance)
-- [Tests](#tests)
-- [Project structure](#project-structure)
-- [AI assistance](#ai-assistance)
-
 ## The task
 
 A summary of the take-home assignment:
@@ -51,7 +35,7 @@ A summary of the take-home assignment:
 - ESLint and Prettier
 - husky and lint-staged
 - tsx (runs the benchmark)
-- Claude (Anthropic), as a coding assistant (see [AI assistance](#ai-assistance))
+- Claude (Anthropic), as a coding assistant
 
 ## Getting started
 
@@ -66,28 +50,16 @@ npm run dev
 
 Then open the URL Vite prints, usually http://localhost:5173.
 
-## Scripts
-
-| Script               | What it does                                                                                                |
-| -------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `npm run dev`        | Starts the demo page                                                                                        |
-| `npm run build`      | Type-checks, then builds the page into `dist/`                                                              |
-| `npm run preview`    | Serves the built page                                                                                       |
-| `npm test`           | Runs all 197 tests once, including a 100k-entry performance test                                            |
-| `npm run test:watch` | Runs the tests again on every change                                                                        |
-| `npm run test:e2e`   | Builds the page and runs the end-to-end test in Chromium (run `npx playwright install chromium` once first) |
-| `npm run bench`      | Times 10k, 100k and 500k generated entries (see [Performance](#performance))                                |
-| `npm run typecheck`  | Checks types with TypeScript                                                                                |
-| `npm run lint`       | Checks the code with ESLint (`lint:fix` fixes what it can)                                                  |
-| `npm run format`     | Formats every file with Prettier (`format:check` only checks)                                               |
-
-A pre-commit hook (husky and lint-staged) runs ESLint and Prettier on the files you commit.
+| Script             | What it does                                                                                                |
+| ------------------ | ----------------------------------------------------------------------------------------------------------- |
+| `npm run dev`      | Starts the demo page                                                                                        |
+| `npm test`         | Runs all 197 tests once, including a 100k-entry performance test                                            |
+| `npm run test:e2e` | Builds the page and runs the end-to-end test in Chromium (run `npx playwright install chromium` once first) |
+| `npm run bench`    | Times 10k, 100k and 500k generated entries (see [Performance](#performance))                                |
 
 ## Trying the demo
 
 The page starts at a fixed time, **18:00**, two hours before the show. It never uses the real clock, so it shows the same result every time. The **How scoring works** table next to the clock shows the current point values and which mode changed them. **Reset time** and **Reset loyalty** undo your changes separately.
-
-The sample fans are named after Game of Thrones characters, and each one shows one rule:
 
 | Try this                              | What happens                                                                       |
 | ------------------------------------- | ---------------------------------------------------------------------------------- |
@@ -97,104 +69,19 @@ The sample fans are named after Game of Thrones characters, and each one shows o
 | Turn on **Rush Hour**                 | Waiting time counts double                                                         |
 | Press **+1 hour** twice               | The concert has started, so nobody can win                                         |
 
-Other rules in the sample data:
-
-- **Indirect link:** Arya ─phone─ Sansa ─device─ Bran form one group. Arya's and Sansa's phone numbers are written differently.
-- **Bridge account:** Littlefinger is cancelled but still links Sam and Gilly.
-- **Moved upgrade history:** Tyrion loses 45 points for upgrades recorded on his old, cancelled account.
-- **Linked to a blocked account:** Joffrey is blocked, so Tommen can't win.
-- **Group already upgraded:** Jaime was upgraded, so Cersei can't win.
-- **Invalid ticket values:** `"abc"`, `0`, `"฿1500"` and `null`.
-- **Joins later:** Benjen joins in 10 minutes and becomes eligible after +15 min.
-
 ## How it works
 
-```
-entries ─► parse ─► group (union-find) ─► exclude ─► score ─► one representative per group ─► winner + top 3
-```
+The details are in [docs/design.md](docs/design.md):
 
-1. **Parse** every entry: ticket value, times, and the keys used for linking.
-2. **Group every entry**, including ones that will be excluded later (see [why](#2-how-do-you-stop-one-fan-group-from-dominating)).
-3. **Exclude** entries. Entry-level rules run first; then a blocked or already-upgraded entry excludes its whole group.
-4. **Score** the eligible entries. The recent-upgrade penalty uses the whole group's history.
-5. **Pick the best eligible entry of each group** as its representative.
-6. **Pick the winner and the top 3** from the representatives.
-
-### Linking entries
-
-Two entries belong to the same fan group if they share any of these, directly or through a chain:
-
-| Field            | Normalized as      | Example                              |
-| ---------------- | ------------------ | ------------------------------------ |
-| `fanId`          | trimmed            | `fan-jon`                            |
-| `phoneNumber`    | digits only        | `081-234-5678` → `0812345678`        |
-| `deviceId`       | trimmed, lowercase | `DEV-WINTERFELL ` → `dev-winterfell` |
-| `paymentAccount` | trimmed, lowercase | `KBANK-111` → `kbank-111`            |
-
-Empty values (`null`, `""`, spaces only, a phone number with no digits) never link anyone. Keys are namespaced (`phone:…`, `device:…`), so a phone number can't accidentally match a device ID with the same text.
-
-### Exclusion rules
-
-Entry-level rules are checked in this order, and the first one that fails is the reason:
-
-| #   | Rule                                 | Reason                                 |
-| --- | ------------------------------------ | -------------------------------------- |
-| 1   | `status` is `cancelled`              | Cancelled entry                        |
-| 2   | `status` is `upgraded`               | Already upgraded                       |
-| 3   | `membership` is `blocked`            | Fan is blocked                         |
-| 4   | `eventStartsAt` can't be parsed      | Invalid event start time               |
-| 5   | `now` is at or after `eventStartsAt` | Concert has already started            |
-| 6   | `joinedQueueAt` can't be parsed      | Invalid queue join time                |
-| 7   | `joinedQueueAt` is after `now`       | Not yet in queue                       |
-| 8   | ticket value can't be parsed         | Invalid ticket value                   |
-| 9   | ticket value is 0 or less            | Ticket value must be greater than zero |
-
-Rule 7 also covers an entry that joined after the concert started: by the time `now` passes its join time, rule 5 has already excluded it.
-
-Group-level rules apply to entries that passed the rules above:
-
-| Rule                                      | Reason                                |
-| ----------------------------------------- | ------------------------------------- |
-| Someone in the group is blocked           | Linked to a blocked account           |
-| Someone in the group was already upgraded | Fan group already received an upgrade |
-
-### Scoring
-
-| Part            | Points                        | Cap  | Example reason                                            |
-| --------------- | ----------------------------- | ---- | --------------------------------------------------------- |
-| Waiting time    | 1 per whole minute            | none | `Waited 45 min (+45)`                                     |
-| Long wait bonus | +20 from 60 minutes           | 20   | `Long wait bonus (+20)`                                   |
-| Loyalty         | points ÷ 20                   | 50   | `1000 loyalty points (+50)`                               |
-| VIP             | +15                           | 15   | `VIP member (+15)`                                        |
-| Ticket value    | value ÷ 500                   | 10   | `Ticket value 3000 (+6)`                                  |
-| Recent upgrades | -15 each, for the whole group | none | `3 upgrades in last 30 days across linked accounts (-45)` |
-
-Scores are rounded to 2 decimals before comparing, so floating point noise can't decide a winner. Missing `loyaltyPoints` and `upgradesLast30Days` count as 0, and a missing `membership` counts as regular.
-
-## API
-
-```ts
-buildFrontRowUpgradeQueue(
-  entries: readonly ITicketQueueEntry[],
-  now: Date,
-  options?: { modes?: { rushHour?: boolean; vipHour?: boolean; fairQueue?: boolean } },
-): IFrontRowUpgradeResult;
-```
-
-### Changes to the given shape
-
-- **Added `topCandidates`** to the result: the best representatives, highest first (up to 3). The page shows them.
-- **Added an optional third `options` parameter** for the modes. The two-argument call from the task works as before.
-- **`entries` is `readonly`**, so TypeScript stops the function from changing the caller's array. A plain array can still be passed in.
-- `fanGroups` includes single-entry groups, so every entry is in exactly one group. The page shows only groups with 2 or more entries.
-
-## Assumptions
-
-- Dates are ISO 8601 strings with a time zone, such as `2026-12-12T20:00:00+07:00`. Without one, `Date.parse` reads the time in the machine's local time zone, so the result could differ between machines. Each entry's own `eventStartsAt` is used, so one queue can hold entries for different shows.
-- Phone numbers are in local format (`0XX…`). `+66 81…` is not converted to `081…`, so the two don't link.
-- `fanId` identifies an account, so entries with the same `fanId` are always in the same group, even with no other shared details. The task's linking rules don't list `fanId`, but without it one account with two entries would get two chances.
-- A currency symbol makes a ticket value invalid (`"฿1500"`, `"1500 THB"`), since no currency is guaranteed. Commas are allowed (`"2,500"`).
-- Entry `id`s are unique. With duplicate ids, the last tie-break (by id) can't separate two entries, so the result could depend on input order.
+| #   | Section                                                                 | In short                                                        |
+| --- | ----------------------------------------------------------------------- | --------------------------------------------------------------- |
+| 1   | [Pipeline](docs/design.md#pipeline)                                     | Group every entry first, then exclude                           |
+| 2   | [Linking entries](docs/design.md#linking-entries)                       | `fanId`, phone, device and payment account                      |
+| 3   | [Exclusion rules](docs/design.md#exclusion-rules)                       | 9 entry rules, then 2 group rules                               |
+| 4   | [Scoring](docs/design.md#scoring)                                       | Waiting time, loyalty, VIP, ticket value, recent upgrades       |
+| 5   | [Changes to the given shape](docs/design.md#changes-to-the-given-shape) | `topCandidates`, `options`, `readonly` input                    |
+| 6   | [Assumptions](docs/design.md#assumptions)                               | Time zones, `+66` phones, `fanId`, currency symbols, unique ids |
+| 7   | [Project structure](docs/design.md#project-structure)                   | Folders and files                                               |
 
 ## Answers
 
@@ -293,28 +180,3 @@ Time and memory grow in line with the number of entries. The test suite also che
 `npm test` runs 197 tests. CI runs them, with lint, type checks and the build, on every push.
 
 [docs/tests.md](docs/tests.md) maps each test the task asks for, and each edge case I added, to the test that covers it.
-
-## Project structure
-
-```
-src/
-  core/                 pure logic, no React
-    types.ts            input and result types
-    parse.ts            ticket values and times
-    normalize.ts        phone numbers, IDs and linking keys
-    exclusion.ts        entry-level and group-level rules
-    unionFind.ts        disjoint sets
-    grouping.ts         fan groups and connection reasons
-    scoring.ts          score, reasons and modes
-    select.ts           tie-break order, representative, winner and top 3
-    buildFrontRowUpgradeQueue.ts
-  data/                 demo entries (sample-entries.json) and start times
-  ui/                   React page
-bench/                  data generator and benchmark
-tests/                  Vitest tests
-docs/tests.md           which test covers which requirement
-```
-
-## AI assistance
-
-Built with Claude (Anthropic) as a coding assistant. Design decisions and review of every change were done by hand; Claude helped write the code, tests and documentation and explained the trade-offs.
